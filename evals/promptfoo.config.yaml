@@ -1,0 +1,15 @@
+description: AgentOS F5 golden-set evaluation against the live Higress model
+prompts:
+  - "{{case_id}}"
+providers:
+  - id: file://promptfoo_provider.py
+    label: agentos-procurement-live
+    config:
+      pythonExecutable: python
+      modelBackend: higress
+tests:
+  - path: file://promptfoo_test_generator.py:generate_tests
+    config:
+      golden_set: golden_set.v1.json
+evaluateOptions:
+  maxConcurrency: 1

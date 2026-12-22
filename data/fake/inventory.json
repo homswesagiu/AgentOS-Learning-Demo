@@ -1,0 +1,9 @@
+[
+  {
+    "material_id": "MOTOR-42",
+    "available_qty": 40,
+    "safety_stock": 60,
+    "lead_time_days": 14,
+    "source": "inventory"
+  }
+]

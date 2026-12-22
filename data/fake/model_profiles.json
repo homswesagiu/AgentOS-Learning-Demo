@@ -1,0 +1,22 @@
+[
+  {
+    "alias": "procurement-analysis",
+    "role": "primary",
+    "provider": "DeepSeek-service-test1",
+    "model": "deepseek-flash",
+    "capabilities": ["structured_output"],
+    "context_window_tokens": 1000000,
+    "input_cost_per_million_usd": null,
+    "output_cost_per_million_usd": null
+  },
+  {
+    "alias": "procurement-analysis",
+    "role": "fallback",
+    "provider": "Kimi-service-test1",
+    "model": "kimi-k3.1-pro",
+    "capabilities": ["structured_output"],
+    "context_window_tokens": 1000000,
+    "input_cost_per_million_usd": null,
+    "output_cost_per_million_usd": null
+  }
+]

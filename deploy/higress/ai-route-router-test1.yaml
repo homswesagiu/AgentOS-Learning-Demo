@@ -1,0 +1,36 @@
+apiVersion: v1
+data:
+  data: '{"name": "router-test1", "domains": [], "pathPredicate": {"matchType": "PRE",
+    "matchValue": "/", "caseSensitive": false}, "headerPredicates": [], "urlParamPredicates":
+    [], "upstreams": [{"provider": "DeepSeek-service-test1", "weight": 100, "modelMapping":
+    {"*": "deepseek-flash"}}], "modelPredicates": [{"matchType": "EQUAL", "matchValue":
+    "procurement-analysis"}], "authConfig": {"enabled": false, "allowedConsumers":
+    []}, "fallbackConfig": {"enabled": true, "upstreams": [{"provider": "Kimi-service-test1",
+    "weight": 1, "modelMapping": {"*": "kimi-k3.1-pro"}}], "fallbackStrategy": "RAND",
+    "responseCodes": ["4xx", "5xx"]}, "proxyNextUpstream": {"enabled": true, "attempts":
+    3, "timeout": 120, "conditions": ["error", "timeout", "non_idempotent"]}, "customConfigs":
+    {}}'
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  labels:
+    higress.io/config-map-type: ai-route
+    higress.io/resource-definer: higress
+  managedFields:
+  - apiVersion: v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:data:
+        .: {}
+        f:data: {}
+      f:metadata:
+        f:labels:
+          .: {}
+          f:higress.io/config-map-type: {}
+          f:higress.io/resource-definer: {}
+    manager: Kubernetes Java Client
+    operation: Update
+    time: '2026-12-20T16:03:14Z'
+  name: ai-route-router-test1
+  namespace: higress-system
+  resourceVersion: '6'

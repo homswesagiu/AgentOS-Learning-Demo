@@ -1,0 +1,38 @@
+apiVersion: networking.higress.io/v1
+kind: McpBridge
+metadata:
+  creationTimestamp: '2000-01-01T00:00:00Z'
+  managedFields:
+  - apiVersion: networking.higress.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:registries: {}
+    manager: Kubernetes Java Client
+    operation: Update
+    time: '2026-12-20T16:01:19Z'
+  name: default
+  namespace: higress-system
+  resourceVersion: '3'
+spec:
+  registries:
+  - domain: 127.0.0.1:8001
+    name: higress-console
+    port: 80
+    type: static
+  - domain: api.deepseek.com
+    name: llm-DeepSeek-service-test1.internal
+    port: 443
+    protocol: https
+    type: dns
+  - domain: api.moonshot.cn
+    name: llm-Kimi-service-test1.internal
+    port: 443
+    protocol: https
+    type: dns
+  - domain: host.docker.internal
+    name: agentos-tools
+    port: 9000
+    protocol: http
+    type: dns
+status: {}

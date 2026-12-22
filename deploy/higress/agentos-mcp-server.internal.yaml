@@ -1,0 +1,157 @@
+apiVersion: extensions.higress.io/v1alpha1
+kind: WasmPlugin
+metadata:
+  name: agentos-mcp-server.internal
+  namespace: higress-system
+spec:
+  defaultConfigDisable: true
+  matchRules:
+  - config:
+      server:
+        name: agentos-tools
+        type: rest
+        version: 1.0.0
+      tools:
+      - name: budget
+        description: 查询预算快照
+        args:
+        - name: material_id
+          description: ''
+          type: string
+          required: true
+          position: query
+        requestTemplate:
+          url: http://host.docker.internal:9000/tools/budget
+          method: GET
+        responseTemplate:
+          prependBody: '# API Response Information
+
+
+            Below is the response from an API call. To help you understand the data,
+            I''ve provided:
+
+
+            1. A detailed description of all fields in the response structure
+
+            2. The complete API response
+
+
+            ## Response Structure
+
+
+            > Content-Type: application/json
+
+
+            - **category**:  (Type: string)
+
+            - **material_id**:  (Type: string)
+
+            - **remaining_budget**:  (Type: number)
+
+            - **source**:  (Type: string)
+
+            - **threshold**:  (Type: number)
+
+
+            ## Original Response
+
+
+            '
+      - name: contract
+        description: 查询合同快照
+        args:
+        - name: material_id
+          description: ''
+          type: string
+          required: true
+          position: query
+        requestTemplate:
+          url: http://host.docker.internal:9000/tools/contract
+          method: GET
+        responseTemplate:
+          prependBody: '# API Response Information
+
+
+            Below is the response from an API call. To help you understand the data,
+            I''ve provided:
+
+
+            1. A detailed description of all fields in the response structure
+
+            2. The complete API response
+
+
+            ## Response Structure
+
+
+            > Content-Type: application/json
+
+
+            - **currency**:  (Type: string)
+
+            - **material_id**:  (Type: string)
+
+            - **source**:  (Type: string)
+
+            - **status**:  (Type: string)
+
+            - **supplier**:  (Type: string)
+
+            - **unit_price**:  (Type: number)
+
+            - **valid_until**:  (Type: string)
+
+
+            ## Original Response
+
+
+            '
+      - name: inventory
+        description: 查询库存快照
+        args:
+        - name: material_id
+          description: ''
+          type: string
+          required: true
+          position: query
+        requestTemplate:
+          url: http://host.docker.internal:9000/tools/inventory
+          method: GET
+        responseTemplate:
+          prependBody: '# API Response Information
+
+
+            Below is the response from an API call. To help you understand the data,
+            I''ve provided:
+
+
+            1. A detailed description of all fields in the response structure
+
+            2. The complete API response
+
+
+            ## Response Structure
+
+
+            > Content-Type: application/json
+
+
+            - **available_qty**:  (Type: integer)
+
+            - **lead_time_days**:  (Type: integer)
+
+            - **material_id**:  (Type: string)
+
+            - **safety_stock**:  (Type: integer)
+
+            - **source**:  (Type: string)
+
+
+            ## Original Response
+
+
+            '
+    configDisable: false
+    ingress:
+    - agentos-mcp.internal
+  url: http://localhost:8002/plugins/mcp-server/2.0.3/plugin.wasm

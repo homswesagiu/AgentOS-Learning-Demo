@@ -1,0 +1,13 @@
+mcpServer:
+  enable: true
+  sse_path_suffix: /sse
+  redis:
+    address: higress-redis:6379
+    username: ''
+    password: ''
+    db: 0
+  match_list:
+  - match_rule_domain: '*'
+    match_rule_path: /agentos-tools
+    match_rule_type: prefix
+  servers: []

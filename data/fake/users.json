@@ -1,0 +1,22 @@
+[
+  {
+    "user_id": "u-zhang",
+    "display_name": "张工",
+    "roles": ["procurement_user"]
+  },
+  {
+    "user_id": "u-li",
+    "display_name": "李经理",
+    "roles": ["procurement_manager"]
+  },
+  {
+    "user_id": "u-chen",
+    "display_name": "陈经理",
+    "roles": ["procurement_manager"]
+  },
+  {
+    "user_id": "u-guest",
+    "display_name": "访客",
+    "roles": []
+  }
+]

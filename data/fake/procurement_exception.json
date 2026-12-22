@@ -1,0 +1,9 @@
+{
+  "exception_id": "EX-MOTOR42-001",
+  "material_id": "MOTOR-42",
+  "exception_type": "purchase_price_anomaly",
+  "quantity": 120,
+  "requested_by": "张工",
+  "occurred_at": "2026-12-20T09:30:00+08:00",
+  "description": "MOTOR-42 库存低于安全库存，同时合同单价高于历史参考价，需要核对预算后给出采购建议。"
+}

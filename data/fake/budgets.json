@@ -1,0 +1,9 @@
+[
+  {
+    "material_id": "MOTOR-42",
+    "category": "MRO",
+    "remaining_budget": 150000.0,
+    "threshold": 100000.0,
+    "source": "budget"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "material_id": "MOTOR-42",
+    "supplier": "恒远装备",
+    "unit_price": 1280.0,
+    "currency": "CNY",
+    "valid_until": "2027-06-30",
+    "status": "active",
+    "source": "contract"
+  }
+]

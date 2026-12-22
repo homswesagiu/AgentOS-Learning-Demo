@@ -1,0 +1,31 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local tooling and runtime data
+acl-recovery/
+.uv-cache/
+var/
+node_modules/
+evals/node_modules/
+evals/.promptfoo/
+evals/redteam.generated.yaml
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

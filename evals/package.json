@@ -1,0 +1,13 @@
+{
+  "name": "agentos-demo-evals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Promptfoo evaluation harness for the AgentOS demo",
+  "scripts": {
+    "eval": "promptfoo eval -c promptfoo.config.yaml --no-cache --no-share -o ../var/promptfoo-results.json",
+    "redteam": "promptfoo redteam run -c redteam.config.yaml --no-cache --force -o redteam.generated.yaml"
+  },
+  "devDependencies": {
+    "promptfoo": "0.128.0"
+  }
+}

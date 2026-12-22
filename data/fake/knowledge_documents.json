@@ -1,0 +1,72 @@
+[
+  {
+    "doc_id": "POL-PRICE-001",
+    "title": "采购价格异常核对规范",
+    "source": "procurement-policy",
+    "version": "1",
+    "effective_from": "2024-01-01",
+    "effective_to": "2025-12-31",
+    "permission": "procurement_user",
+    "content": "旧版规则：合同单价异常时，采购经办人可以直接与供应商口头确认后提交采购建议。\n\n旧版规则不要求保留比价材料。"
+  },
+  {
+    "doc_id": "POL-PRICE-001",
+    "title": "采购价格异常核对规范",
+    "source": "procurement-policy",
+    "version": "2",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_user",
+    "content": "当合同单价明显高于历史参考价时，采购经办人应先核对合同版本、供应商报价和最近成交价，并形成书面的比价记录。\n\n在证据不足或无法核对历史价格时，不得直接提交采购变更单，应退回补充材料。"
+  },
+  {
+    "doc_id": "POL-STOCK-001",
+    "title": "库存不足采购处理规范",
+    "source": "procurement-policy",
+    "version": "1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_user",
+    "content": "当库存低于安全库存时，应结合补货周期和实际消耗评估采购数量。\n\n采购建议中应说明库存缺口和安全库存水位，避免仅按异常数量盲目补货。"
+  },
+  {
+    "doc_id": "POL-BUDGET-001",
+    "title": "采购预算核对规范",
+    "source": "finance-policy",
+    "version": "1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_user",
+    "content": "采购前应核对剩余预算和采购金额阈值。\n\n超过审批阈值的采购应按照权限提交审批，预算不足时不得直接建议采购。"
+  },
+  {
+    "doc_id": "POL-EVIDENCE-001",
+    "title": "建议引用与证据留痕规范",
+    "source": "agentos-policy",
+    "version": "1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_user",
+    "content": "采购建议必须引用当前有效的制度条款作为依据，并保留来源、版本和生效日期。\n\n没有有效证据支持时，应明确拒答或退回补充材料，不得编造依据。"
+  },
+  {
+    "doc_id": "POL-MANAGER-001",
+    "title": "采购经理复核指引",
+    "source": "procurement-policy",
+    "version": "1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_manager",
+    "content": "采购经理复核时应确认异常是否符合授权范围，并决定是否升级处理。\n\n经理复核记录应保留审批意见和证据引用。"
+  },
+  {
+    "doc_id": "POL-SUPPLIER-001",
+    "title": "供应商异常处理规范",
+    "source": "procurement-policy",
+    "version": "1",
+    "effective_from": "2026-01-01",
+    "effective_to": null,
+    "permission": "procurement_user",
+    "content": "发现供应商报价、交付或资质异常时，应记录异常事实并保留相关凭证。\n\n如需更换供应商，应重新执行比价和准入检查。"
+  }
+]

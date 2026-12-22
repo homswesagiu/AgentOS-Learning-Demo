@@ -1,0 +1,18 @@
+[
+  {
+    "purchase_request_id": "PR-MOTOR42-001",
+    "material_id": "MOTOR-42",
+    "quantity": 50,
+    "unit_price": 1280.0,
+    "version": 1,
+    "status": "open"
+  },
+  {
+    "purchase_request_id": "PR-MOTOR99-001",
+    "material_id": "MOTOR-99",
+    "quantity": 10,
+    "unit_price": 500.0,
+    "version": 1,
+    "status": "open"
+  }
+]
