@@ -20,4 +20,4 @@
 
 - 测试文件位置：`tests/test_contracts_tools_models.py`、`tests/test_f1_analysis.py`、`tests/test_f2_evidence.py`、`tests/test_f3_changes.py`、`tests/test_f4_model_profiles.py`、`tests/test_f4_tools_mcp.py`、`tests/test_f5_observability.py`、`tests/test_f5_budgets.py`、`tests/test_f5_pricing.py`、`tests/test_f5_golden_set.py`、`tests/test_live_higress.py`、`tests/test_live_mcp.py`。
 - 当前离线验证入口：`python scripts/verify_f5.py`（F1/F2/F3/F4 入口分别为 `scripts/verify_f1.py`、`scripts/verify_f2.py`、`scripts/verify_f3.py`、`scripts/verify_f4.py`）。
-- F5 离线验证当前为 121 个测试：119 个通过，2 个 live 测试跳过，35 个 subtests 通过；golden set 28/28。Promptfoo eval 7/7、redteam 3/3（一次 grader 解析波动后重跑）和 Langfuse 模型定价 trace 自审均已完成。
+- 当前全套离线验证为 126 个测试：124 个通过，2 个 live 测试跳过，35 个 subtests 通过；其中 5 个是 Run Lab UI 测试；golden set 28/28。Promptfoo eval 7/7、redteam 3/3（一次 grader 解析波动后重跑）和 Langfuse 模型定价 trace 自审均已完成。

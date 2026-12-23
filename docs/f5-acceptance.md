@@ -55,7 +55,7 @@
 
 ## 3. 验证证据
 
-- `python scripts/verify_f5.py`：退出码 0；运行 121 个测试，119 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；golden set 28/28 通过。
+- `python scripts/verify_f5.py`：退出码 0；当前全套运行 126 个测试，124 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中包含 5 个 Run Lab UI 测试；golden set 28/28 通过。
 - `python -m pytest -q`：`110 passed, 2 skipped, 35 subtests passed`。
 - Live Higress smoke：通过。
 - Promptfoo eval：`7 passed (100%)`。

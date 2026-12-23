@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from agentos.adapters.persistence import SQLiteChangeStore, SQLiteTaskStore
 from agentos.adapters.tools import JSONFileProcurementTools
 from agentos.api.tool_service import create_tool_app
+from agentos.api.ui_app import create_ui_app
 from agentos.config import Settings
 from agentos.domain.contracts import BusinessPatch
 from agentos.errors import AgentOSError
@@ -310,6 +311,16 @@ def _serve_tools_command(args: Any) -> int:
     return 0
 
 
+def _serve_ui_command(args: Any) -> int:
+    """启动只读分析 UI 服务。"""
+    settings = _settings_with_overrides(args)
+    app = create_ui_app(settings)
+    import uvicorn
+
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
 def _show_command(args: Any) -> int:
     """执行显示任务命令。"""
     settings = _settings_with_overrides(args)
@@ -458,6 +469,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="fake 工具数据目录；默认读取 AGENTOS_DATA_DIR",
     )
     serve_tools_parser.set_defaults(func=_serve_tools_command)
+
+    serve_ui_parser = subparsers.add_parser(
+        "serve-ui", help="启动只读分析过程展示 UI"
+    )
+    serve_ui_parser.add_argument("--host", default="127.0.0.1", help="监听地址")
+    serve_ui_parser.add_argument("--port", type=int, default=9100, help="监听端口")
+    _add_common_options(serve_ui_parser)
+    serve_ui_parser.set_defaults(func=_serve_ui_command)
 
     return parser
 

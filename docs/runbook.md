@@ -87,7 +87,12 @@ python -m pytest -q tests/test_live_mcp.py
 
 # F4 fallback；会临时修改 Higress 配置并重启，脚本 finally 恢复
 python scripts/verify_f4_failover.py --confirm
+
+# Run Lab 本地只读分析 UI
+python -m agentos serve-ui --host 127.0.0.1 --port 9100
 ```
+
+Run Lab 的页面说明和接口见 [ui-run-lab.md](ui-run-lab.md)。
 
 Promptfoo：
 

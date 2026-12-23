@@ -599,7 +599,83 @@ ERP 写回结果。
 - MCP 只读工具：`inventory`、`contract`、`budget`。
 - 写入入口只有应用侧 `ChangeService`；模型和 MCP 没有写回或审批工具。
 
-## 8. 推荐阅读顺序
+## 8. Run Lab UI 扩展
+
+新增页面和 API 只用于展示分析过程，不改变业务服务：
+
+- UI 应用：[ui_app.py](../src/agentos/api/ui_app.py)
+- 运行事件：[run_events.py](../src/agentos/application/run_events.py)
+- UI 读模型：[run_view.py](../src/agentos/application/run_view.py)
+- 静态页面：[index.html](../src/agentos/static/index.html)、[app.js](../src/agentos/static/app.js)、[styles.css](../src/agentos/static/styles.css)
+
+### `RunEvent`
+
+一次分析运行中的步骤事件。
+
+| 字段 | 作用 |
+|---|---|
+| `task_id`、`trace_id` | 关联任务和 trace |
+| `step` | 步骤 ID |
+| `label` | 页面显示名称 |
+| `status` | `completed` 或 `failed` |
+| `function` | 对应文件/函数 |
+| `at` | 事件时间 |
+| `duration_ms` | 步骤耗时（可选） |
+| `input`、`output` | 步骤数据（可被 `include_content` 隐藏） |
+| `error` | 失败详情 |
+
+### `RunEventSink`
+
+事件写入端口，只有 `record(event)` 方法。
+
+### `InMemoryRunEventCollector`
+
+实现 `RunEventSink`，在内存中保存当前运行的 `RunEvent`；提供 `record(event)` 和 `events()`。
+
+### `RunStepView`
+
+| 字段 | 作用 |
+|---|---|
+| `step`、`label` | 步骤 ID 和名称 |
+| `status` | `completed`、`failed`、`skipped`、`unknown` |
+| `function` | 对应函数 |
+| `at`、`duration_ms` | 时间和耗时 |
+| `input`、`output`、`error` | 步骤详情 |
+
+`skipped` 表示本次运行没有执行到该步骤；`unknown` 表示刷新后从 AuditEvent 重建时缺少该步骤的完整记录。
+
+### `RunArtifacts`
+
+UI 展示的中间数据：
+
+`raw_exception`、`validated_exception`、`inventory`、`contract`、`budget`、`evidence`、`model_request`、`model_response`、`suggestion`、`audit_events`。
+
+### `AnalysisRunView`
+
+| 字段 | 作用 |
+|---|---|
+| `task_id`、`trace_id` | 关联标识 |
+| `status` | 任务状态 |
+| `steps` | 8 个步骤的时间线 |
+| `result` | `AnalysisResult` |
+| `artifacts` | 中间数据 |
+| `timeline_source` | `run_events`（当前运行）或 `audit_events`（刷新回退） |
+| `trace_url` | 可选 Langfuse trace 链接 |
+
+### `AnalysisRunRequest`
+
+| 字段 | 作用 |
+|---|---|
+| `exception` | 原始异常 JSON，交给分析图内部校验 |
+| `roles` | 调用者角色 |
+| `model_backend` | `fake`、`higress` 或 `null` |
+| `include_content` | 是否收集步骤输入输出和模型内容 |
+
+### `SampleCase`
+
+默认示例：`id`、`category`、`title`、`description`、`exception`、`roles`、`expected`。
+
+## 9. 推荐阅读顺序
 
 1. [contracts.py](../src/agentos/domain/contracts.py)：先看业务对象和字段。
 2. [ports/__init__.py](../src/agentos/ports/__init__.py)：看系统需要的能力边界。

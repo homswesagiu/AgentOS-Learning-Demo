@@ -29,6 +29,7 @@ from agentos.adapters.tools import JSONFileProcurementTools
 from agentos.adapters.tracing import OpenTelemetryTraceSink
 from agentos.adapters.users import JSONUserDirectory
 from agentos.application.change_service import ChangeService
+from agentos.application.run_events import RunEventSink
 from agentos.application.service import AnalysisService
 from agentos.config import Settings
 from agentos.ports import TraceSink
@@ -114,7 +115,11 @@ def _build_tools(
     raise ValueError(f"Unsupported tool backend: {settings.tool_backend}")
 
 
-def build_runtime(settings: Settings) -> Runtime:
+def build_runtime(
+    settings: Settings,
+    *,
+    run_event_sink: RunEventSink | None = None,
+) -> Runtime:
     """装配完整的只读分析运行时。"""
     allowed_models: set[str] | None = None
     model_costs: dict[str, tuple[float, float]] | None = None
@@ -176,6 +181,7 @@ def build_runtime(settings: Settings) -> Runtime:
             pricing_rules=pricing_rules,
             max_steps=settings.graph_max_steps,
             capture_otel_content=settings.otel_capture_content,
+            run_event_sink=run_event_sink,
         )
     except Exception:
         if audit_sink is not None:

@@ -4,7 +4,7 @@
 
 代码注释约定：`src/agentos` 中每个模块、类和函数都使用中文 docstring；函数/类说明先写“它是什么/做什么”，必要细节再补充在下面。
 
-类、接口和字段的逐项参考见 [class-and-interface-reference.md](class-and-interface-reference.md)；从函数到函数的完整调用链见 [call-chain-diagram.md](call-chain-diagram.md)。
+类、接口和字段的逐项参考见 [class-and-interface-reference.md](class-and-interface-reference.md)；从函数到函数的完整调用链见 [call-chain-diagram.md](call-chain-diagram.md)；本地可视化过程页面见 [ui-run-lab.md](ui-run-lab.md)。
 
 ## 1. 一句话
 

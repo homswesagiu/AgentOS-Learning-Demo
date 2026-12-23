@@ -2,7 +2,7 @@
 
 围绕采购异常 **MOTOR-42** 场景，按照《企业级 AgentOS 架构设计与工程实践》的思路，构建一个最小但可靠、可验证的 AgentOS 学习项目。
 
-- 当前状态：**B0、F1、F2、F3、F4、F5 已完成；F6 核心已完成（选做“设备维修工单”第二场景未实施）**
+- 当前状态：**B0、F1、F2、F3、F4、F5、F6 核心已完成；新增本地 Run Lab 只读分析 UI 扩展**
 - 运行形态：本地 FastAPI 工具服务 + 本地 Higress all-in-one + Redis + OPA + Langfuse OTel 观测；外部 ERP/合同/库存/预算系统使用 fake 适配器
 - 项目定位：学习型 Demo，不是生产系统
 
@@ -15,6 +15,7 @@
 - [x] F4 Higress MCP / fallback（FastAPI/OpenAPI、REST-to-MCP、ModelProfile）
 - [x] F5 系统级评测（OTel/Langfuse、预算、golden set、Promptfoo 评测与红队）
 - [x] F6 平台化收口（能力卡、运行手册、演示脚本、复盘；选做第二场景未实施）
+- [x] 扩展：Run Lab 本地只读分析 UI（输入、时间线、Pydantic/模型数据）
 
 ## F1 已实现
 
@@ -66,7 +67,7 @@
 - 增加 trace-level baggage 传播、环境字段、内容捕获开关、Langfuse 模型定价成本（含缓存命中/未命中与 `pricing_period`）、窗口/步数/Token/输出/重试预算。
 - 建立 28 条版本化 golden set；pytest 按同一文件执行，Promptfoo 通过 Python test generator 派生，Langfuse 不维护第二份评测集。
 - Promptfoo 0.128.0 + Node 26.15.1：模型/RAG 评测 7/7，红队 smoke 3/3（首次 grader 解析波动后重跑通过）。
-- 当前全套测试 121 个：119 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过。
+- 当前全套测试 126 个：124 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 5 个是 Run Lab UI 测试。
 - F5 新增 Python 依赖 `opentelemetry-exporter-otlp-proto-http`；使用 `.venv` 时需重新执行 `python -m pip install -e ".[dev]"`。
 
 ## F6 已实现（核心）
@@ -77,6 +78,26 @@
 - [10 分钟演示脚本](docs/demo-script.md) 和 [项目复盘](docs/retrospective.md)。
 - README、ADR 索引、延期项已复查；F6 核心不改变业务代码。
 - 选做“设备维修工单”第二场景未实施；复用依据是端口/适配器、能力卡和运行手册。
+
+## Run Lab UI（扩展）
+
+本地只读分析过程页面：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m agentos serve-ui --host 127.0.0.1 --port 9100
+```
+
+打开 `http://127.0.0.1:9100/`。
+
+- 默认示例取自 `evals/golden_set.v1.json`
+- 展示 8 个步骤：接收输入、校验输入、读取工具、检索证据、构建模型请求、调用模型、校验建议、保存并结束
+- 可展开查看 `ProcurementException`、工具快照、证据、`ModelRequest`、`ModelResponse`、`PurchaseSuggestion`、AuditEvent
+- 支持 `FakeModel`、`Higress` 和跟随 `.env`
+- 页面只读，不包含变更/审批/Outbox 操作
+- 当前运行的完整事件保留在内存中；刷新后使用 TaskRecord + AuditEvent 重建基础时间线
+
+说明见 [Run Lab UI](docs/ui-run-lab.md)。
 
 ## 快速验证
 
@@ -200,6 +221,7 @@ python scripts/live_higress_smoke.py
 - F5 默认 `OTEL_CAPTURE_CONTENT=true` 只适合 fake 数据；真实部署应关闭内容捕获或实现脱敏。
 - 当前没有全局 wall-clock task deadline；超时预算在模型、MCP、OPA、审批和 Outbox 边界执行。
 - F6 的选做设备维修工单场景未实施；真实 SSO、MCP 写工具、常驻 Outbox worker、自动补偿和 LlamaIndex 仍明确保留在 [deferred.md](docs/deferred.md)。
+- Run Lab UI 是本地只读演示页面；角色选择仅用于本地模拟，完整运行事件只保存于当前内存，刷新后只保留 TaskRecord + AuditEvent 基础时间线。
 
 ## 关键约定
 
@@ -227,6 +249,7 @@ python scripts/live_higress_smoke.py
 - [学习计划](AgentOS-Demo-学习计划.md)
 - [业务链路说明](docs/business-flow.md)
 - [业务调用链路图](docs/call-chain-diagram.md)
+- [Run Lab UI](docs/ui-run-lab.md)
 - [类与接口参考](docs/class-and-interface-reference.md)
 - [架构说明](docs/architecture.md)
 - [可靠性不变量](docs/invariants.md)

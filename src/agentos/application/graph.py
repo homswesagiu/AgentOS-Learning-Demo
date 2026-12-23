@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import date, datetime, timezone
 from typing import Any, Mapping, TypedDict
 from uuid import uuid4
@@ -24,6 +25,7 @@ from agentos.domain.contracts import (
     PurchaseSuggestion,
     SuggestionDraft,
 )
+from agentos.application.run_events import RunEvent, RunEventSink
 from agentos.domain.pricing import pricing_period
 from agentos.errors import AgentOSError, ModelInvocationError
 from agentos.ports import (
@@ -267,9 +269,86 @@ def build_analysis_graph(
     model_costs: Mapping[str, tuple[float, float]] | None = None,
     pricing_rules: Mapping[str, Mapping[str, Any]] | None = None,
     capture_otel_content: bool = True,
+    run_event_sink: RunEventSink | None = None,
     checkpointer: Any = None,
 ) -> Any:
     """构建只读分析状态图：校验、工具、证据、模型。"""
+
+    def _record_event(
+        state: AnalysisState,
+        *,
+        step: str,
+        label: str,
+        function: str,
+        status: str = "completed",
+        input_value: Any = None,
+        output_value: Any = None,
+        error: dict[str, Any] | None = None,
+        duration_ms: int | None = None,
+    ) -> None:
+        """记录 UI 步骤事件；不写入业务审计。"""
+        if run_event_sink is None:
+            return
+        run_event_sink.record(
+            RunEvent(
+                task_id=state.get("task_id", ""),
+                trace_id=state.get("trace_id", ""),
+                step=step,
+                label=label,
+                status=status,
+                function=function,
+                duration_ms=duration_ms,
+                input=input_value if capture_otel_content else None,
+                output=output_value if capture_otel_content else None,
+                error=error,
+            )
+        )
+
+    def _tracked_node(
+        *,
+        step: str,
+        label: str,
+        function: str,
+        node: Any,
+        input_fn: Any,
+    ) -> Any:
+        """包装节点，记录耗时、状态和输入输出。"""
+
+        def wrapped(state: AnalysisState) -> dict[str, Any]:
+            """执行节点并记录步骤事件。"""
+            started = time.perf_counter()
+            try:
+                result = node(state)
+            except Exception as exc:
+                _record_event(
+                    state,
+                    step=step,
+                    label=label,
+                    function=function,
+                    status="failed",
+                    input_value=input_fn(state),
+                    error={
+                        "code": type(exc).__name__,
+                        "message": str(exc),
+                    },
+                    duration_ms=round((time.perf_counter() - started) * 1000),
+                )
+                raise
+            errors = result.get("errors") or []
+            _record_event(
+                state,
+                step=step,
+                label=label,
+                function=function,
+                status="failed" if result.get("status") == "failed" else "completed",
+                input_value=input_fn(state),
+                output_value=result,
+                error=errors[0] if errors else None,
+                duration_ms=round((time.perf_counter() - started) * 1000),
+            )
+            return result
+
+        return wrapped
 
     def validate_input(state: AnalysisState) -> dict[str, Any]:
         """校验采购异常输入。"""
@@ -540,7 +619,22 @@ def build_analysis_graph(
                 },
             )
 
+            request_output = request.model_dump(mode="json")
+            _record_event(
+                state,
+                step="model_requested",
+                label="构建模型请求",
+                function="graph.py::_build_messages",
+                input_value={
+                    "exception_id": exception.exception_id,
+                    "evidence_count": len(evidence),
+                    "warnings": warnings,
+                },
+                output_value=request_output,
+            )
+
             pricing_time = datetime.now(timezone.utc)
+            model_started = time.perf_counter()
             with trace_sink.span(
                 "model.call",
                 {
@@ -565,12 +659,47 @@ def build_analysis_graph(
                 except ModelInvocationError as exc:
                     span.set_attribute("langfuse.observation.level", "ERROR")
                     span.set_attribute("langfuse.observation.status_message", exc.message)
+                    _record_event(
+                        state,
+                        step="model_responded",
+                        label="调用模型",
+                        function="models.py::ModelGateway.complete",
+                        status="failed",
+                        input_value={
+                            "model_alias": model_alias,
+                            "message_count": len(messages),
+                        },
+                        error={
+                            "code": exc.code,
+                            "message": exc.message,
+                            "details": exc.details,
+                        },
+                        duration_ms=round((time.perf_counter() - model_started) * 1000),
+                    )
                     return _failure(exc.code, exc.message, exc.details)
 
                 actual_model = response.model or model_alias
                 span.set_attribute("model.actual", actual_model)
                 span.set_attribute("langfuse.observation.model.name", actual_model)
                 span.set_attribute("gen_ai.response.model", actual_model)
+                _record_event(
+                    state,
+                    step="model_responded",
+                    label="调用模型",
+                    function="models.py::ModelGateway.complete",
+                    status="completed",
+                    input_value={
+                        "model_alias": model_alias,
+                        "message_count": len(messages),
+                    },
+                    output_value={
+                        "model": actual_model,
+                        "content": response.content,
+                        "reasoning": response.reasoning,
+                        "usage": response.usage,
+                    },
+                    duration_ms=round((time.perf_counter() - model_started) * 1000),
+                )
                 pricing_rule = (pricing_rules or {}).get(actual_model)
                 if pricing_rule is not None:
                     span.set_attribute(
@@ -632,16 +761,30 @@ def build_analysis_graph(
                 ):
                     span.set_attribute("budget.exceeded", "model_total_tokens")
                     span.set_attribute("langfuse.observation.level", "ERROR")
-                    return _failure(
-                        "BUDGET_EXCEEDED",
-                        "单任务 Token 预算超限",
-                        [
+                    budget_error = {
+                        "code": "BUDGET_EXCEEDED",
+                        "message": "单任务 Token 预算超限",
+                        "details": [
                             {
                                 "reason": "model_total_tokens",
                                 "limit": max_total_tokens,
                                 "used": total,
                             }
                         ],
+                    }
+                    _record_event(
+                        state,
+                        step="suggestion_validated",
+                        label="校验建议",
+                        function="graph.py::_parse_model_suggestion",
+                        status="failed",
+                        input_value={"token_total": total},
+                        error=budget_error,
+                    )
+                    return _failure(
+                        budget_error["code"],
+                        budget_error["message"],
+                        budget_error["details"],
                     )
 
             try:
@@ -652,7 +795,30 @@ def build_analysis_graph(
                     context_warnings=warnings,
                 )
             except AgentOSError as exc:
+                _record_event(
+                    state,
+                    step="suggestion_validated",
+                    label="校验建议",
+                    function="graph.py::_parse_model_suggestion",
+                    status="failed",
+                    input_value={"content": response.content},
+                    error={
+                        "code": "MODEL_OUTPUT_INVALID",
+                        "message": exc.message,
+                        "details": exc.details,
+                    },
+                )
                 return _failure("MODEL_OUTPUT_INVALID", exc.message, exc.details)
+
+            _record_event(
+                state,
+                step="suggestion_validated",
+                label="校验建议",
+                function="graph.py::_parse_model_suggestion",
+                status="completed",
+                input_value={"content": response.content},
+                output_value={"suggestion": suggestion.model_dump(mode="json")},
+            )
 
             audit_sink.record(
                 AuditEvent(
@@ -688,9 +854,39 @@ def build_analysis_graph(
         return "end" if state.get("status") == "failed" else "generate_suggestion"
 
     builder = StateGraph(AnalysisState)
-    builder.add_node("validate_input", validate_input)
-    builder.add_node("gather_context", gather_context)
-    builder.add_node("retrieve_evidence", retrieve_evidence)
+    builder.add_node(
+        "validate_input",
+        _tracked_node(
+            step="validate_input",
+            label="校验输入",
+            function="graph.py::build_analysis_graph.<locals>.validate_input",
+            node=validate_input,
+            input_fn=lambda state: state.get("exception_raw"),
+        ),
+    )
+    builder.add_node(
+        "gather_context",
+        _tracked_node(
+            step="gather_context",
+            label="读取工具数据",
+            function="graph.py::build_analysis_graph.<locals>.gather_context",
+            node=gather_context,
+            input_fn=lambda state: state.get("exception"),
+        ),
+    )
+    builder.add_node(
+        "retrieve_evidence",
+        _tracked_node(
+            step="retrieve_evidence",
+            label="检索证据",
+            function="graph.py::build_analysis_graph.<locals>.retrieve_evidence",
+            node=retrieve_evidence,
+            input_fn=lambda state: {
+                "exception": state.get("exception"),
+                "caller_roles": state.get("caller_roles"),
+            },
+        ),
+    )
     builder.add_node("generate_suggestion", generate_suggestion)
     builder.add_edge(START, "validate_input")
     builder.add_conditional_edges(

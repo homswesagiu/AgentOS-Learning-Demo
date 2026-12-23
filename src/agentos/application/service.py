@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping
 from uuid import uuid4
@@ -10,6 +11,7 @@ from uuid import uuid4
 from langgraph.checkpoint.memory import InMemorySaver
 
 from agentos.application.graph import AnalysisState, build_analysis_graph
+from agentos.application.run_events import RunEvent, RunEventSink
 from agentos.domain.contracts import (
     AnalysisResult,
     ErrorInfo,
@@ -45,6 +47,7 @@ class AnalysisService:
         pricing_rules: Mapping[str, Mapping[str, Any]] | None = None,
         max_steps: int = 12,
         capture_otel_content: bool = True,
+        run_event_sink: RunEventSink | None = None,
         checkpointer: Any | None = None,
     ) -> None:
         """初始化依赖并编译分析状态图。"""
@@ -54,6 +57,7 @@ class AnalysisService:
         self._trace_sink = trace_sink
         self._max_steps = max_steps
         self._capture_otel_content = capture_otel_content
+        self._run_event_sink = run_event_sink
         self._graph = build_analysis_graph(
             model=model,
             tools=tools,
@@ -65,6 +69,7 @@ class AnalysisService:
             model_costs=model_costs,
             pricing_rules=pricing_rules,
             capture_otel_content=capture_otel_content,
+            run_event_sink=run_event_sink,
             checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
         )
 
@@ -84,6 +89,7 @@ class AnalysisService:
         if not isinstance(exception_payload, Mapping):
             raise TypeError("exception_payload must be a mapping")
 
+        started = time.perf_counter()
         task_id = task_id or f"task-{uuid4().hex}"
         payload = dict(exception_payload)
         caller_roles = sorted(set(roles or ("procurement_user",)))
@@ -127,6 +133,18 @@ class AnalysisService:
                     },
                 )
             )
+            if self._run_event_sink is not None:
+                self._run_event_sink.record(
+                    RunEvent(
+                        task_id=task_id,
+                        trace_id=trace_id,
+                        step="task_received",
+                        label="接收输入",
+                        status="completed",
+                        function="service.py::AnalysisService.run",
+                        input=payload if self._capture_otel_content else None,
+                    )
+                )
 
             initial_state: AnalysisState = {
                 "task_id": task_id,
@@ -188,6 +206,34 @@ class AnalysisService:
                 )
             if final_record.status != "completed":
                 span.set_attribute("langfuse.observation.level", "ERROR")
+            if self._run_event_sink is not None:
+                self._run_event_sink.record(
+                    RunEvent(
+                        task_id=task_id,
+                        trace_id=trace_id,
+                        step="task_finalized",
+                        label="保存并结束",
+                        status="completed"
+                        if final_record.status == "completed"
+                        else "failed",
+                        function="service.py::AnalysisService.run",
+                        duration_ms=round((time.perf_counter() - started) * 1000),
+                        input=None,
+                        output=(
+                            result.model_dump(mode="json")
+                            if self._capture_otel_content
+                            else {
+                                "status": result.status,
+                                "error_codes": [error.code for error in result.errors],
+                            }
+                        ),
+                        error=(
+                            final_record.errors[0].model_dump(mode="json")
+                            if final_record.errors
+                            else None
+                        ),
+                    )
+                )
             return result
 
     @staticmethod

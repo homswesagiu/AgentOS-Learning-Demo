@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentOS Run Lab</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>AgentOS Run Lab</h1>
+        <p class="subtitle">采购异常只读分析：看模型收到了什么，以及每一步发生了什么。</p>
+      </div>
+      <div class="topbar-note">本地 Demo · 只读分析 · 不含 ERP 写入</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel">
+        <h2>输入</h2>
+        <div id="sample-list" class="sample-list"></div>
+        <div id="sample-description" class="sample-description"></div>
+
+        <form id="run-form">
+          <label>异常 ID<input id="exception_id" /></label>
+          <label>物料 ID<input id="material_id" /></label>
+          <label>异常类型<input id="exception_type" /></label>
+          <label>数量<input id="quantity" type="number" /></label>
+          <label>申请人<input id="requested_by" /></label>
+          <label>发生时间<input id="occurred_at" placeholder="2026-12-20T09:30:00+08:00" /></label>
+          <label>描述<textarea id="description" rows="4"></textarea></label>
+          <label>角色（逗号分隔）<input id="roles" value="procurement_user" /></label>
+          <div class="row">
+            <label>模型
+              <select id="model_backend">
+                <option value="fake">FakeModel（稳定离线）</option>
+                <option value="higress">Higress（真实模型）</option>
+                <option value="">跟随 .env</option>
+              </select>
+            </label>
+            <label class="checkbox-label">
+              <input id="include_content" type="checkbox" checked />
+              显示完整内容
+            </label>
+          </div>
+          <button id="run-button" type="submit">运行分析</button>
+        </form>
+        <p id="run-status" class="run-status"></p>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-header">
+          <div>
+            <h2>执行过程</h2>
+            <div id="task-meta" class="task-meta">尚未运行</div>
+          </div>
+          <div id="result-status" class="status-badge unknown">待运行</div>
+        </div>
+
+        <div id="trace-line" class="trace-line"></div>
+        <div id="timeline" class="timeline"></div>
+
+        <div class="detail-section">
+          <h3>步骤详情</h3>
+          <div id="step-detail" class="step-detail">点击上面的步骤查看输入、输出和错误。</div>
+        </div>
+
+        <div class="detail-section">
+          <h3>结构化数据</h3>
+          <div id="artifacts" class="artifacts"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

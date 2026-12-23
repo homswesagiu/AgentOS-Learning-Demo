@@ -36,6 +36,7 @@
 | [adapters/mcp_tools.py](../src/agentos/adapters/mcp_tools.py) | MCP 工具客户端 |
 | [api/tool_service.py](../src/agentos/api/tool_service.py) | FastAPI 只读工具端点 |
 | [adapters/tracing.py](../src/agentos/adapters/tracing.py) | OTel trace/指标 |
+| [api/ui_app.py](../src/agentos/api/ui_app.py) | Run Lab UI 页面和 JSON API |
 
 ## 2. 顶层入口
 
@@ -68,6 +69,41 @@ CLI 子命令和入口函数：
 | `show-change` | `cli.py::_show_change_command` | 直接读 `SQLiteChangeStore` |
 | `list-changes` | `cli.py::_list_changes_command` | 直接列 `SQLiteChangeStore` |
 | `serve-tools` | `cli.py::_serve_tools_command` | 创建 FastAPI 应用并启动 uvicorn |
+
+## 2.1 Run Lab UI 入口
+
+```text
+cli.py::_serve_ui_command(args) -> int
+  -> create_ui_app(settings) -> FastAPI
+  -> uvicorn.run(app, host=args.host, port=args.port)
+
+浏览器
+  -> POST /api/analysis-runs
+  -> ui_app.py::run_analysis(request: AnalysisRunRequest) -> AnalysisRunView
+       ├─ InMemoryRunEventCollector() -> collector
+       ├─ runtime.py::build_runtime(
+       │      settings,
+       │      run_event_sink=collector
+       │    ) -> Runtime
+       ├─ runtime.service.run(request.exception, roles=request.roles) -> AnalysisResult
+       ├─ runtime.audit_sink.list_events(result.task_id) -> list[AuditEvent]
+       └─ application/run_view.py::build_view_from_events(
+              result=result,
+              events=collector.events(),
+              raw_exception=request.exception,
+              audit_events=audit_events,
+              trace_url=...
+            ) -> AnalysisRunView
+
+浏览器
+  -> GET /api/analysis-runs/{task_id}
+  -> ui_app.py::get_analysis_run(task_id) -> AnalysisRunView
+       ├─ SQLiteTaskStore.get(task_id) -> TaskRecord | None
+       ├─ SQLiteAuditSink.list_events(task_id) -> list[AuditEvent]
+       └─ build_view_from_audit(task, audit_events, trace_url) -> AnalysisRunView
+```
+
+`ui_app.py` 不复制分析逻辑：POST 只调用 `AnalysisService.run`，GET 只读取任务和审计事件；步骤来自 `run_events.py` 收集的事件或 `run_view.py` 的审计回退映射。
 
 ## 3. 只读分析链路
 

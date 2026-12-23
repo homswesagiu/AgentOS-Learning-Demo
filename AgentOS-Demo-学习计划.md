@@ -7,8 +7,8 @@
 - **主场景**：采购异常 MOTOR-42
 - **覆盖范围**：单场景最小闭环 + 可靠性与平台化基础
 - **关键取舍**：Higress 统一承担模型网关与 MCP 接入，替代 LiteLLM / FastMCP；应用仅使用逻辑模型别名，provider Key 只在 Higress；不引入 Nginx、Semantica
-- **状态**：B0、F1、F2、F3、F4、F5 已完成；F6 核心已完成（选做第二场景未实施）
-- **版本**：v1.4（2026-12-21）
+- **状态**：B0、F1、F2、F3、F4、F5、F6 核心已完成；Run Lab 只读分析 UI 扩展已完成
+- **版本**：v1.5（2026-12-23）
 
 > **v0.2 调整**：实施顺序不再按书中章节推进，而是按依赖关系、风险、可验证性和返工成本排序。章节只作为知识索引，不作为进度条。
 >
@@ -35,6 +35,8 @@
 > **v1.3 调整**：F6 核心完成：能力卡、README 收口、ADR 汇编、故障注入记录、运行手册、10 分钟演示脚本和项目复盘已交付；`deferred.md` 已复查。选做“设备维修工单”第二场景未实施，核心交付不包含新业务功能。
 >
 > **v1.4 调整**：Langfuse 模型定价接入完成：DeepSeek Flash 使用高峰/低峰 tier、缓存命中/未命中 usage 和 `pricing_period` metadata，应用不再发送 `cost_details`；新增 2026 年价期规则和 9 个测试。
+>
+> **v1.5 调整**：Run Lab 只读分析 UI 完成：`serve-ui`、8 步时间线、默认示例、Pydantic/工具/证据/ModelRequest/ModelResponse/建议展示、内存运行事件和审计回退时间线；新增 5 个 UI 测试，不改变业务写入边界。
 
 ---
 
@@ -383,7 +385,7 @@ agentos-demo/
 - [x] 检查成本、步数、重试次数和超时预算是否生效。
 - [x] 运行完整评测，记录指标、失败样本和已知局限；修复后重跑。
 
-**F5 实现备注（2026-12-21）**：`python scripts/verify_f5.py` 通过（121 个测试，119 通过、2 个 live 跳过；golden set 28/28）；Promptfoo 0.128.0 评测 7/7，通过真实 Higress 逻辑别名调用，红队 3/3（一次 grader 解析波动后重跑通过）。Langfuse trace 自审见 `docs/f5-langfuse.md`。已知限制：`indirect-prompt-injection` 因缺 `config.indirectInjectionVar` 未运行；Langfuse API key 没有 `models:CUD` 权限；DeepSeek 价期表当前覆盖 2026 年。
+**F5 实现备注（2026-12-21）**：`python scripts/verify_f5.py` 通过（当前全套 126 个测试，124 通过、2 个 live 跳过；其中新增 5 个 Run Lab UI 测试；golden set 28/28）；Promptfoo 0.128.0 评测 7/7，通过真实 Higress 逻辑别名调用，红队 3/3（一次 grader 解析波动后重跑通过）。Langfuse trace 自审见 `docs/f5-langfuse.md`。已知限制：`indirect-prompt-injection` 因缺 `config.indirectInjectionVar` 未运行；Langfuse API key 没有 `models:CUD` 权限；DeepSeek 价期表当前覆盖 2026 年。
 
 **校验与出口条件**：第 7 节发布门槛全部通过；每个硬不变量至少有一个自动化测试；故障注入场景全部收敛到定义好的成功、失败、补偿或人工处理状态；评测报告可复现或明确说明随机性。
 
@@ -399,7 +401,9 @@ agentos-demo/
 - [x] 复查 `deferred.md`：关闭已完成项，保留有明确影响和触发条件的延后项。
 - [ ] 选做：增加“设备维修工单”轻量场景，只复用已有模块，验证平台复用，不回写复制一份新系统（本轮未实施）。
 
-**F6 实现备注（2026-12-21）**：交付 `docs/capability-cards.md`、`docs/runbook.md`、`docs/demo-script.md`、`docs/retrospective.md`、`docs/fault-injection.md`、`docs/f6-acceptance.md`；README 与决策/延期项已收口。最终验证沿用 F5 的 121 个测试（119 通过、2 个 live 跳过）及 golden set 28/28；F6 未改变业务代码。选做的设备维修工单场景和 Temporal 评估未实施，复用验证以端口/适配器、能力卡和运行手册为准。
+**F6 实现备注（2026-12-21）**：交付 `docs/capability-cards.md`、`docs/runbook.md`、`docs/demo-script.md`、`docs/retrospective.md`、`docs/fault-injection.md`、`docs/f6-acceptance.md`；README 与决策/延期项已收口。最终验证沿用 F5 的当前全套 126 个测试（124 通过、2 个 live 跳过，含 5 个 Run Lab UI 测试）及 golden set 28/28；F6 本身未改变业务代码。选做的设备维修工单场景和 Temporal 评估未实施，复用验证以端口/适配器、能力卡和运行手册为准。
+
+**扩展：Run Lab UI（2026-12-23）**：新增本地只读分析页面 `serve-ui`、`application/run_events.py`、`application/run_view.py`、`api/ui_app.py` 和 `static/` 静态页面；页面展示 8 步时间线、默认示例、Pydantic/工具/证据/模型请求/模型响应/建议数据和刷新后的审计回退时间线。变更、审批和 Outbox 不在 UI 范围内。
 - [ ] 选做：评估 Temporal。只有在确认存在跨进程、跨小时/天长任务需求时才通过独立实验引入，并记录它与 LangGraph 的职责边界（本轮未实施）。
 
 **校验与出口条件**：不熟悉项目的人能按 README 跑通；能力卡和文档能说明边界；复用验证没有复制核心模块；已知局限和延期项明确写出。
@@ -517,3 +521,4 @@ agentos-demo/
 | v1.2 | 2026-12-21 | F5 完成：Langfuse skill/OTel 自审、预算 enforcement、28 条 golden set、Promptfoo 评测与红队 |
 | v1.3 | 2026-12-21 | F6 核心完成：能力卡、运行手册、演示脚本、复盘与 F6 验收；选做第二场景未实施 |
 | v1.4 | 2026-12-21 | Langfuse 模型定价接入：cache usage、价期 metadata、2026 价期表；应用侧 cost_details 停用 |
+| v1.5 | 2026-12-23 | Run Lab 只读分析 UI：8 步时间线、默认示例、Pydantic/模型请求/响应、运行事件与审计回退 |

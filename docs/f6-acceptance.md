@@ -11,6 +11,7 @@
 - [x] 业务链路说明：从角色、动作、MOTOR-42 数据、代码入口和阅读顺序解释业务：[business-flow.md](business-flow.md)
 - [x] 类与接口参考：列出业务类、端口、服务、适配器、错误类、字段、方法、字段作用和端口实现映射：[class-and-interface-reference.md](class-and-interface-reference.md)
 - [x] 业务调用链路图：按文件/函数、参数、返回和副作用展示分析、变更、MCP、观测旁路：[call-chain-diagram.md](call-chain-diagram.md)
+- [x] Run Lab UI 扩展：只读分析页面、默认示例、8 步时间线和运行事件收集：[ui-run-lab.md](ui-run-lab.md)
 - [x] ADR 汇编：[decisions.md](decisions.md)（ADR 0001–0005）
 - [x] 故障注入记录：[fault-injection.md](fault-injection.md)
 - [x] 运行手册：[runbook.md](runbook.md)（含 Higress、Redis、FastAPI、模型路由、MCP、Langfuse、Promptfoo 和故障排查）
@@ -22,7 +23,7 @@
 
 ## 2. 最终验证
 
-- `python scripts/verify_f5.py`：121 个测试，119 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；golden set 28/28。
+- `python scripts/verify_f5.py`：当前全套 126 个测试，124 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 5 个是 Run Lab UI 测试；golden set 28/28。
 - `python -m pytest -q`：`110 passed, 2 skipped, 35 subtests passed`。
 - 真实 Higress smoke、F4 fallback 复核和 MCP live 测试均在对应阶段通过；F6 未改变业务代码。
 - Promptfoo 模型/RAG 评测 7/7；红队 3/3（一次 grader 解析波动后重跑）。
