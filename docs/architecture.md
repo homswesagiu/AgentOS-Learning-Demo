@@ -1,8 +1,8 @@
 # 架构说明（B0）
 
-- 状态：B0、F1、F2、F3、F4、F5 已完成；F6 核心已完成（选做第二场景未实施）
-- 日期：2026-12-21
-- 相关文档：[学习计划](../AgentOS-Demo-学习计划.md)、[ADR 0001](adr/0001-higress-gateway.md)、[ADR 0002](adr/0002-model-access.md)、[ADR 0003](adr/0003-f3-write-governance.md)、[ADR 0004](adr/0004-f4-mcp-fallback.md)、[ADR 0005](adr/0005-f5-observability-evaluation.md)、[ADR 0006](adr/0006-langfuse-model-pricing.md)、[可靠性不变量](invariants.md)、[F6 验收记录](f6-acceptance.md)
+- 状态：B0、F1、F2、F3、F4、F5、F6 核心已完成；Run Lab 与自然语言输入/输出转换已完成
+- 日期：2026-12-23
+- 相关文档：[学习计划](../AgentOS-Demo-学习计划.md)、[技术栈与自然语言处理流程](tech-stack-and-natural-language-flow.md)、[Run Lab UI](ui-run-lab.md)、[ADR 0001](adr/0001-higress-gateway.md)、[ADR 0002](adr/0002-model-access.md)、[ADR 0003](adr/0003-f3-write-governance.md)、[ADR 0004](adr/0004-f4-mcp-fallback.md)、[ADR 0005](adr/0005-f5-observability-evaluation.md)、[ADR 0006](adr/0006-langfuse-model-pricing.md)、[可靠性不变量](invariants.md)、[F6 验收记录](f6-acceptance.md)
 
 ## 1. 范围与质量目标
 
@@ -146,7 +146,18 @@ F5 不改变业务写入路径，而是在其外围增加观测和发布前证�
 
 F5 验收见 [F5 验收记录](f5-acceptance.md)，Langfuse 自审见 [f5-langfuse.md](f5-langfuse.md)。Promptfoo 红队当前有 LLM grader 随机性，且 `indirect-prompt-injection` 因缺少变量配置未纳入。
 
-## 11. 未决问题
+## 11. Run Lab 与自然语言输入/输出
+
+在既有只读分析链路之外增加本地 Run Lab：
+
+- 自然语言经 Higress 抽取为 `ProcurementExceptionDraft`，用户确认后才进入原有分析；
+- 分析完成后，可选由 Higress 把已经校验的 `PurchaseSuggestion` 渲染为自然语言摘要；
+- 结构化输入 + `FakeModel` 的确定性离线模式保留；
+- 抽取模型、分析模型、摘要模型职责分离；模型仍不直接写 ERP、不创建变更单、不执行审批；
+- 完整事件和时间线只在当前 UI 运行内存中保留，刷新后使用 TaskRecord + AuditEvent 回退；
+- 技术栈和端到端流程见 [技术栈与自然语言处理流程](tech-stack-and-natural-language-flow.md)，页面与 API 见 [Run Lab UI](ui-run-lab.md)。
+
+## 12. 未决问题
 
 - 生产化前接入真实认证/SSO，替换 F3 的 `--actor` 身份入口。
 - 完善 Outbox 常驻 worker、调度和 `manual_review` 人工重放/自动补偿；审批后如需重评合同/预算，需在写回前增加策略重评。

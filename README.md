@@ -252,6 +252,7 @@ python scripts/live_higress_smoke.py
 - [学习计划](AgentOS-Demo-学习计划.md)
 - [业务链路说明](docs/business-flow.md)
 - [业务调用链路图](docs/call-chain-diagram.md)
+- [技术栈与自然语言处理流程](docs/tech-stack-and-natural-language-flow.md)
 - [Run Lab UI](docs/ui-run-lab.md)
 - [类与接口参考](docs/class-and-interface-reference.md)
 - [架构说明](docs/architecture.md)
