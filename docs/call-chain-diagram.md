@@ -105,6 +105,37 @@ cli.py::_serve_ui_command(args) -> int
 
 `ui_app.py` 不复制分析逻辑：POST 只调用 `AnalysisService.run`，GET 只读取任务和审计事件；步骤来自 `run_events.py` 收集的事件或 `run_view.py` 的审计回退映射。
 
+### 自然语言输入抽取
+
+```text
+POST /api/input-extractions
+  -> ui_app.py::extract_input(request: InputExtractionRequest)
+       ├─ 校验 model_backend == higress
+       ├─ runtime.py::build_runtime(settings) -> Runtime
+       │     └─ runtime.model -> ModelGateway
+       ├─ application/input_extraction.py::InputExtractionService.extract(raw_text)
+       │     ├─ _strip_json_fence(response.content)
+       │     ├─ ProcurementExceptionDraft.model_validate(payload)
+       │     ├─ 生成 exception_id
+       │     └─ 计算 missing_fields / clarifying_questions
+       └─ return InputExtractionResult -> 页面填入结构化表单
+```
+
+### 自然语言输出渲染
+
+```text
+POST /api/analysis-runs/{task_id}/narrative
+  -> ui_app.py::render_narrative(task_id, request)
+       ├─ 校验 model_backend == higress
+       ├─ build_runtime(settings) -> Runtime
+       ├─ runtime.task_store.get(task_id) -> TaskRecord
+       ├─ application/narration.py::NarrationService.render(task)
+       │     ├─ 读取 task.suggestion
+       │     ├─ ModelRequest(messages=[system, user], metadata)
+       │     └─ model.complete(request) -> ModelResponse
+       └─ return NarrationResult(task_id, narrative, model, usage)
+```
+
 ## 3. 只读分析链路
 
 ### 3.1 从 CLI 到运行时
@@ -757,6 +788,14 @@ application/change_graph.py::build_change_graph(
   trace_sink: TraceSink,
   checkpointer: Any
 ) -> CompiledGraph
+
+application/input_extraction.py::InputExtractionService.extract(
+  raw_text: str
+) -> InputExtractionResult
+
+application/narration.py::NarrationService.render(
+  task: TaskRecord
+) -> NarrationResult
 
 graph.py::_parse_model_suggestion(
   content: str,

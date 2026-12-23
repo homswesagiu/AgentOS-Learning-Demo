@@ -93,6 +93,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 12px;
 }
 .sample-description { color: var(--muted); min-height: 20px; margin-bottom: 8px; line-height: 1.5; }
+.nl-box { border: 1px dashed #bfdbfe; border-radius: 8px; padding: 10px; margin: 8px 0 14px; background: #f8fbff; }
+.nl-box button { margin-top: 4px; }
+.extraction-notes { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 8px; white-space: pre-wrap; }
+.extraction-notes .warn { color: var(--unknown); }
+.narrative-option { margin-top: 8px; }
+.narrative-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #f8fafc; line-height: 1.8; white-space: pre-wrap; }
 .run-status { min-height: 20px; color: var(--muted); line-height: 1.5; }
 
 .result-header { display: flex; justify-content: space-between; gap: 12px; align-items: start; }

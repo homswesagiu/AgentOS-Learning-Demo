@@ -12,6 +12,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
 from agentos.adapters.persistence import SQLiteAuditSink, SQLiteTaskStore
+from agentos.application.input_extraction import (
+    InputExtractionResult,
+    InputExtractionService,
+)
+from agentos.application.narration import NarrationResult, NarrationService
 from agentos.application.run_events import InMemoryRunEventCollector
 from agentos.application.run_view import (
     AnalysisRunView,
@@ -49,6 +54,19 @@ class SampleCase(StrictModel):
     exception: dict[str, Any]
     roles: list[str]
     expected: dict[str, Any]
+
+
+class InputExtractionRequest(StrictModel):
+    """自然语言输入抽取请求。"""
+
+    text: str = Field(min_length=1)
+    model_backend: Literal["fake", "higress"] | None = None
+
+
+class NarrativeRequest(StrictModel):
+    """自然语言摘要渲染请求。"""
+
+    model_backend: Literal["fake", "higress"] | None = None
 
 
 def _trace_url(settings: Settings, trace_id: str) -> str | None:
@@ -158,6 +176,78 @@ def create_ui_app(settings: Settings | None = None) -> FastAPI:
             audit_events=audit_events,
             trace_url=_trace_url(base_settings, task.trace_id),
         )
+
+    @app.post("/api/input-extractions", response_model=InputExtractionResult)
+    def extract_input(request: InputExtractionRequest) -> InputExtractionResult:
+        """把自然语言输入抽取成结构化字段草稿；需要 Higress 真实模型。"""
+        updates: dict[str, Any] = {}
+        if request.model_backend is not None:
+            updates["model_backend"] = request.model_backend
+        settings = base_settings.model_copy(update=updates)
+        if settings.model_backend != "higress":
+            raise HTTPException(
+                status_code=400,
+                detail="自然语言抽取需要 Higress 真实模型；FakeModel 不支持自然语言解析。",
+            )
+        try:
+            with build_runtime(settings) as runtime:
+                result = InputExtractionService(
+                    model=runtime.model,
+                    model_alias=settings.model_alias,
+                    trace_sink=runtime.trace_sink,
+                ).extract(request.text)
+        except AgentOSError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": exc.code,
+                    "message": exc.message,
+                    "details": exc.details,
+                },
+            ) from exc
+        return result
+
+    @app.post(
+        "/api/analysis-runs/{task_id}/narrative",
+        response_model=NarrationResult,
+    )
+    def render_narrative(
+        task_id: str,
+        request: NarrativeRequest,
+    ) -> NarrationResult:
+        """用 Higress 真实模型把已校验建议渲染为自然语言。"""
+        updates: dict[str, Any] = {}
+        if request.model_backend is not None:
+            updates["model_backend"] = request.model_backend
+        settings = base_settings.model_copy(update=updates)
+        if settings.model_backend != "higress":
+            raise HTTPException(
+                status_code=400,
+                detail="自然语言摘要需要 Higress 真实模型；FakeModel 不支持输出渲染。",
+            )
+        try:
+            with build_runtime(settings) as runtime:
+                task = runtime.task_store.get(task_id)
+                if task is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="analysis task not found",
+                    )
+                result = NarrationService(
+                    model=runtime.model,
+                    model_alias=settings.model_alias,
+                    trace_sink=runtime.trace_sink,
+                ).render(task)
+        except AgentOSError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": exc.code,
+                    "message": exc.message,
+                    "details": exc.details,
+                },
+            ) from exc
+        return result
 
     return app
 

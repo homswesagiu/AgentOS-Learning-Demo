@@ -32,7 +32,7 @@ from agentos.application.change_service import ChangeService
 from agentos.application.run_events import RunEventSink
 from agentos.application.service import AnalysisService
 from agentos.config import Settings
-from agentos.ports import TraceSink
+from agentos.ports import ModelGateway, TraceSink
 
 
 def _load_pricing_rules(data_dir: Path) -> dict[str, dict[str, Any]] | None:
@@ -50,6 +50,7 @@ def _load_pricing_rules(data_dir: Path) -> dict[str, dict[str, Any]] | None:
 class Runtime:
     """只读分析运行时的依赖集合。"""
     settings: Settings
+    model: ModelGateway
     service: AnalysisService
     task_store: SQLiteTaskStore
     audit_sink: SQLiteAuditSink
@@ -193,6 +194,7 @@ def build_runtime(
     assert task_store is not None and audit_sink is not None
     return Runtime(
         settings=settings,
+        model=model,
         service=service,
         task_store=task_store,
         audit_sink=audit_sink,

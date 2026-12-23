@@ -145,6 +145,22 @@ class UiApiTests(unittest.TestCase):
         self.assertIsNone(view["artifacts"]["model_response"])
         self.assertIsNotNone(view["artifacts"]["suggestion"])
 
+    def test_natural_language_endpoints_require_higress(self) -> None:
+        extraction = self.client.post(
+            "/api/input-extractions",
+            json={"text": "MOTOR-42 需要采购 120 件", "model_backend": "fake"},
+        )
+        self.assertEqual(400, extraction.status_code)
+        self.assertIn("Higress", extraction.text)
+
+        view = self._run_sample("AN-001")
+        narrative = self.client.post(
+            f"/api/analysis-runs/{view['task_id']}/narrative",
+            json={"model_backend": "fake"},
+        )
+        self.assertEqual(400, narrative.status_code)
+        self.assertIn("FakeModel", narrative.text)
+
 
 if __name__ == "__main__":
     unittest.main()

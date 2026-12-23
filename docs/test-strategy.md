@@ -152,7 +152,7 @@ F5 当前入口：
 python scripts/verify_f5.py
 ```
 
-它运行当前全套离线/集成测试（126 个测试，124 个通过，2 个 live 测试在离线入口跳过；其中 5 个是 Run Lab UI 测试）及 28 条 golden set；结果报告写入 `var/f5-golden-set-results.json`。
+它运行当前全套离线/集成测试（133 个测试，131 个通过，2 个 live 测试在离线入口跳过；其中 Run Lab UI 6 个、输入抽取/输出渲染 6 个）及 28 条 golden set；结果报告写入 `var/f5-golden-set-results.json`。
 
 现场验证：
 

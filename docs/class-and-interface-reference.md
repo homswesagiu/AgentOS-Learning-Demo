@@ -44,6 +44,21 @@ errors.py    统一错误类型
 | `occurred_at` | `datetime` | 异常发生时间 |
 | `description` | `str` | 异常描述 |
 
+#### `ProcurementExceptionDraft`
+
+自然语言抽取得到的采购异常草稿；缺失字段可以为空，确认后再转成 `ProcurementException`。
+
+| 字段 | 类型 | 作用 |
+|---|---|---|
+| `material_id` | `str \| None` | 物料编号 |
+| `exception_type` | `str \| None` | 异常类型，建议使用简短分类 |
+| `quantity` | `int \| None` | 采购数量 |
+| `requested_by` | `str \| None` | 申请人 |
+| `occurred_at` | `datetime \| None` | 发生时间 |
+| `description` | `str \| None` | 原始自然语言描述 |
+| `missing_fields` | `list[str]` | 仍缺失的字段 |
+| `clarifying_questions` | `list[str]` | 需要用户确认的问题 |
+
 #### `InventorySnapshot`
 
 库存只读快照。
@@ -471,6 +486,7 @@ ERP 写回结果。
 | 字段 | 类型 | 作用 |
 |---|---|---|
 | `settings` | `Settings` | 应用配置 |
+| `model` | `ModelGateway` | 抽取、分析和摘要共用的模型网关 |
 | `service` | `AnalysisService` | 只读分析服务 |
 | `task_store` | `SQLiteTaskStore` | 任务存储 |
 | `audit_sink` | `SQLiteAuditSink` | 审计存储 |
@@ -488,6 +504,50 @@ ERP 写回结果。
 | `trace_sink` | `OpenTelemetryTraceSink` | trace/指标导出 |
 | `erp` | `FakeErpGateway` | fake ERP |
 | `_checkpointer_conn` | `sqlite3.Connection` | 审批图 SQLite checkpointer 连接 |
+
+### 4.5 自然语言输入和输出
+
+#### `InputExtractionService`
+
+`src/agentos/application/input_extraction.py`
+
+把自然语言抽取为 `ProcurementExceptionDraft`。
+
+- 依赖：`ModelGateway`、逻辑模型别名、可选 `TraceSink`；
+- 方法：`extract(raw_text) -> InputExtractionResult`；
+- 只调用模型抽取事实，不生成采购建议、不执行写入；
+- 模型返回的 `description` 会被原始自然语言覆盖，`exception_id` 由系统生成；
+- 缺失字段和追问会返回给 UI。
+
+#### `InputExtractionResult`
+
+| 字段 | 作用 |
+|---|---|
+| `raw_text` | 原始自然语言 |
+| `exception_id` | 系统生成的异常单 ID |
+| `draft` | `ProcurementExceptionDraft` |
+| `missing_fields` | 需要用户补全的必填字段 |
+| `clarifying_questions` | 需要确认的问题 |
+| `model`、`usage` | 模型和调用统计 |
+
+#### `NarrationService`
+
+`src/agentos/application/narration.py`
+
+把已经校验的 `PurchaseSuggestion` 渲染成自然语言摘要。
+
+- 依赖：`ModelGateway`、逻辑模型别名、可选 `TraceSink`；
+- 方法：`render(task) -> NarrationResult`；
+- 只读取 TaskRecord 中已有建议，不新增业务事实；
+- 没有建议时抛出 `SuggestionUnavailableError`。
+
+#### `NarrationResult`
+
+| 字段 | 作用 |
+|---|---|
+| `task_id` | 关联任务 |
+| `narrative` | 自然语言摘要 |
+| `model`、`usage` | 模型和调用统计 |
 
 ## 5. 适配器层
 
@@ -674,6 +734,19 @@ UI 展示的中间数据：
 ### `SampleCase`
 
 默认示例：`id`、`category`、`title`、`description`、`exception`、`roles`、`expected`。
+
+### `InputExtractionRequest`
+
+| 字段 | 作用 |
+|---|---|
+| `text` | 原始自然语言 |
+| `model_backend` | `fake`、`higress` 或 `null`；当前只允许 Higress 执行抽取 |
+
+### `NarrativeRequest`
+
+| 字段 | 作用 |
+|---|---|
+| `model_backend` | `fake`、`higress` 或 `null`；当前只允许 Higress 生成摘要 |
 
 ## 9. 推荐阅读顺序
 

@@ -31,6 +31,19 @@ class ProcurementException(StrictModel):
     description: str = Field(min_length=1)
 
 
+class ProcurementExceptionDraft(StrictModel):
+    """自然语言抽取出的采购异常草稿；缺失字段可以为空。"""
+
+    material_id: str | None = None
+    exception_type: str | None = None
+    quantity: int | None = Field(default=None, gt=0)
+    requested_by: str | None = None
+    occurred_at: datetime | None = None
+    description: str | None = None
+    missing_fields: list[str] = Field(default_factory=list)
+    clarifying_questions: list[str] = Field(default_factory=list)
+
+
 class InventorySnapshot(StrictModel):
     """库存只读快照。"""
     material_id: str = Field(min_length=1)

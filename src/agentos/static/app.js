@@ -64,7 +64,25 @@ function renderSamples() {
   });
 }
 
+function defaultNaturalLanguage(sample) {
+  const exception = sample.exception || {};
+  const description = exception.description || "";
+  const extras = [];
+  if (exception.quantity !== null && exception.quantity !== undefined) {
+    extras.push(`申请采购 ${exception.quantity} 件`);
+  }
+  if (exception.occurred_at) {
+    extras.push(`发生时间 ${exception.occurred_at}`);
+  }
+  const prefix = exception.requested_by ? `${exception.requested_by}反馈：` : "";
+  const suffix = extras.length ? ` ${extras.join("，")}。` : "";
+  return `${prefix}${description}${suffix}`;
+}
+
 function fillSample(sample) {
+  $("raw_text").value = defaultNaturalLanguage(sample);
+  $("extraction-notes").textContent = "";
+  $("narrative").textContent = "未生成。";
   $("exception_id").value = sample.exception.exception_id || "";
   $("material_id").value = sample.exception.material_id || "";
   $("exception_type").value = sample.exception.exception_type || "";
@@ -86,6 +104,84 @@ function fillSample(sample) {
     `${sample.title} — ${sample.description}` +
     (expectedBits.length ? `（${expectedBits.join("；")}）` : "");
   setRunStatus("");
+  updateModelCapabilities();
+}
+
+function updateModelCapabilities() {
+  const backend = $("model_backend").value;
+  const unsupported = backend === "fake";
+  const extractButton = $("extract-button");
+  const narrativeCheckbox = $("narrative_checkbox");
+  extractButton.disabled = unsupported;
+  extractButton.title = unsupported
+    ? "FakeModel 不支持自然语言解析，请选择 Higress"
+    : "调用 Higress 解析自然语言";
+  narrativeCheckbox.disabled = unsupported;
+  narrativeCheckbox.title = unsupported
+    ? "FakeModel 不支持自然语言摘要，请选择 Higress"
+    : "分析后调用 Higress 生成自然语言摘要";
+  if (unsupported) {
+    narrativeCheckbox.checked = false;
+    if (!$("extraction-notes").textContent.trim()) {
+      $("extraction-notes").textContent =
+        "FakeModel 不解析自然语言；请把模型切换到 Higress 后再使用 AI 解析。";
+    }
+  } else if (
+    $("extraction-notes").textContent.includes("FakeModel 不解析自然语言")
+  ) {
+    $("extraction-notes").textContent = "";
+  }
+}
+
+async function extractFields() {
+  const text = $("raw_text").value.trim();
+  if (!text) {
+    setRunStatus("请先输入一段自然语言描述。", true);
+    return;
+  }
+  const backend = $("model_backend").value;
+  const button = $("extract-button");
+  button.disabled = true;
+  $("extraction-notes").textContent = "正在调用模型解析……";
+  try {
+    const payload = {
+      text,
+      model_backend: backend === "" ? null : backend,
+    };
+    const response = await fetch("/api/input-extractions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await readJson(response);
+    const draft = result.draft || {};
+    $("exception_id").value = result.exception_id || "";
+    $("material_id").value = draft.material_id || "";
+    $("exception_type").value = draft.exception_type || "";
+    $("quantity").value = draft.quantity ?? "";
+    $("requested_by").value = draft.requested_by || "";
+    $("occurred_at").value = draft.occurred_at || "";
+    $("description").value = draft.description || text;
+    const notes = [];
+    if (result.missing_fields && result.missing_fields.length) {
+      notes.push(`缺少字段：${result.missing_fields.join("、")}`);
+    }
+    if (
+      result.clarifying_questions &&
+      result.clarifying_questions.length
+    ) {
+      notes.push(`需要确认：${result.clarifying_questions.join("；")}`);
+    }
+    notes.push(`解析模型：${result.model || "未知"}`);
+    notes.push("已填入下方结构化表单，请确认后再运行分析。");
+    $("extraction-notes").textContent = notes.join("\n");
+    setRunStatus("自然语言已解析为结构化草稿。");
+  } catch (error) {
+    $("extraction-notes").textContent = `解析失败：${error.message}`;
+    setRunStatus("自然语言解析失败。", true);
+  } finally {
+    updateModelCapabilities();
+  }
 }
 
 function buildException() {
@@ -132,11 +228,40 @@ async function runAnalysis(event) {
     const view = await readJson(response);
     state.view = view;
     renderView(view);
+    $("narrative").textContent = "未生成。";
+    if ($("narrative_checkbox").checked) {
+      await renderNarrative(view, backend);
+    }
     setRunStatus(`任务 ${view.task_id} 完成，状态：${view.status}`);
   } catch (error) {
     setRunStatus(`运行失败：${error.message}`, true);
   } finally {
     button.disabled = false;
+  }
+}
+
+async function renderNarrative(view, backend) {
+  const target = $("narrative");
+  if (view.status !== "completed") {
+    target.textContent = "任务未完成，不生成自然语言摘要。";
+    return;
+  }
+  target.textContent = "正在生成自然语言摘要……";
+  try {
+    const response = await fetch(
+      `/api/analysis-runs/${encodeURIComponent(view.task_id)}/narrative`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model_backend: backend === "" ? null : backend,
+        }),
+      }
+    );
+    const result = await readJson(response);
+    target.textContent = result.narrative;
+  } catch (error) {
+    target.textContent = `自然语言摘要生成失败：${error.message}`;
   }
 }
 
@@ -283,4 +408,7 @@ async function loadSamples() {
 }
 
 $("run-form").addEventListener("submit", runAnalysis);
+$("extract-button").addEventListener("click", extractFields);
+$("model_backend").addEventListener("change", updateModelCapabilities);
+updateModelCapabilities();
 loadSamples();

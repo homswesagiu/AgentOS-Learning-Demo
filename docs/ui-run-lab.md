@@ -23,11 +23,33 @@ python -m agentos serve-ui --host 127.0.0.1 --port 9100
 
 ### 输入区
 
+- 自然语言输入框 + “AI 解析为结构化字段”按钮
+- AI 解析需要选择 `Higress`；`FakeModel` 不解析自然语言
+- 解析后填充结构化表单，并显示缺失字段和需要确认的问题
 - 异常 ID、物料、异常类型、数量、申请人、时间、描述
 - 角色，逗号分隔
 - 模型：`FakeModel`、`Higress` 或跟随 `.env`
 - “显示完整内容”开关
+- “分析后用 AI 生成自然语言摘要”开关
 - 默认示例来自 `evals/golden_set.v1.json`
+- 默认自然语言文本会带上示例里的申请人、数量和发生时间；`exception_id` 由抽取服务生成
+- `ProcurementException` 仍要求完整字段；`quantity`、`requested_by`、`occurred_at` 缺失时不会自动补值
+
+### 两种使用方式
+
+```text
+方式一：自然语言 + Higress
+自然语言输入
+  -> AI 抽取 ProcurementExceptionDraft
+  -> 填充并确认结构化表单
+  -> 运行分析（真实模型）
+  -> 可选 AI 自然语言摘要
+
+方式二：结构化 + FakeModel
+结构化表单
+  -> 运行分析（FakeModel）
+  -> 直接返回结构化结果
+```
 
 ### 过程区
 
@@ -103,10 +125,29 @@ python -m agentos serve-ui --host 127.0.0.1 --port 9100
 ## 4. API
 
 ```text
-GET  /                         返回 Run Lab 页面
-GET  /api/samples              返回默认示例
-POST /api/analysis-runs        运行一次分析，返回完整 AnalysisRunView
-GET  /api/analysis-runs/{id}   读取任务，返回基础时间线
+GET  /                                     返回 Run Lab 页面
+GET  /api/samples                          返回默认示例
+POST /api/input-extractions                自然语言 -> 结构化草稿
+POST /api/analysis-runs                    运行一次分析，返回完整 AnalysisRunView
+GET  /api/analysis-runs/{id}               读取任务，返回基础时间线
+POST /api/analysis-runs/{id}/narrative     结构化建议 -> 自然语言摘要
+```
+
+自然语言抽取请求：
+
+```json
+{
+  "text": "张工反馈 MOTOR-42 库存低于安全库存，需要采购 120 件。",
+  "model_backend": "higress"
+}
+```
+
+自然语言摘要请求：
+
+```json
+{
+  "model_backend": "higress"
+}
 ```
 
 `POST /api/analysis-runs` 请求：
@@ -125,13 +166,18 @@ GET  /api/analysis-runs/{id}   读取任务，返回基础时间线
 - `model_backend` 可为 `fake`、`higress` 或 `null`
 - `include_content=false` 时，运行事件中的步骤输入输出会被隐藏；最终结果仍返回
 - `exception` 使用原始 JSON，让 Pydantic 校验发生在分析图内部，因此页面能完整展示“输入校验失败”步骤
+- 自然语言抽取和自然语言摘要只支持 `higress`；`fake` 会返回明确的 400 错误
+- 抽取结果是草稿，不会自动运行分析；用户确认/补全字段后再运行
+- 摘要只按结构化建议渲染，不参与业务决策，也不写回
 - `trace_url` 在配置 Langfuse 项目/主机后会返回；未配置则为空
 
 ## 5. 代码入口
 
 | 文件 | 作用 |
 |---|---|
-| [api/ui_app.py](../src/agentos/api/ui_app.py) | UI FastAPI 应用、示例接口、分析运行接口 |
+| [api/ui_app.py](../src/agentos/api/ui_app.py) | UI FastAPI 应用、示例接口、分析运行接口、输入抽取和摘要接口 |
+| [application/input_extraction.py](../src/agentos/application/input_extraction.py) | 自然语言 -> `ProcurementExceptionDraft` |
+| [application/narration.py](../src/agentos/application/narration.py) | 结构化建议 -> 自然语言摘要 |
 | [application/run_events.py](../src/agentos/application/run_events.py) | `RunEvent`、事件 sink 和内存收集器 |
 | [application/run_view.py](../src/agentos/application/run_view.py) | `RunStepView`、`RunArtifacts`、`AnalysisRunView` 和渲染映射 |
 | [static/index.html](../src/agentos/static/index.html) | 页面结构 |
@@ -147,11 +193,14 @@ GET  /api/analysis-runs/{id}   读取任务，返回基础时间线
 - 不依赖 Langfuse 才能使用基础时间线；Langfuse 只作为可选 trace 链接
 - 完整事件只在当前运行内存中保留
 - 页面运行期间每个请求构建一个分析运行时，和 CLI 的一次性运行方式一致
+- 自然语言抽取和自然语言摘要依赖 Higress；FakeModel 只支持结构化离线模式
+- 自然语言输入抽取的字段需要用户确认；模型抽取的异常类型、时间等可能不准确
+- 自然语言摘要没有持久化；刷新后只保留结构化结果和基础时间线
 
 ## 7. 测试
 
 ```powershell
-python -m pytest -q tests/test_ui.py
+python -m pytest -q tests/test_ui.py tests/test_input_extraction.py
 python -m pytest -q
 ```
 
@@ -164,3 +213,13 @@ python -m pytest -q
 - 缺少物料编号的输入校验失败
 - 关闭内容后隐藏模型请求/响应
 - 通过 task_id 读取刷新后的基础时间线
+- FakeModel 下自然语言接口的明确拒绝
+
+`tests/test_input_extraction.py` 覆盖：
+
+- 自然语言抽取结果和原始文本保留
+- 缺失字段和追问
+- 非法模型 JSON
+- Markdown JSON 围栏
+- 结构化建议渲染为自然语言
+- 没有建议时拒绝渲染

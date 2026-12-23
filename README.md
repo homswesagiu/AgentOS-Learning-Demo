@@ -2,7 +2,7 @@
 
 围绕采购异常 **MOTOR-42** 场景，按照《企业级 AgentOS 架构设计与工程实践》的思路，构建一个最小但可靠、可验证的 AgentOS 学习项目。
 
-- 当前状态：**B0、F1、F2、F3、F4、F5、F6 核心已完成；新增本地 Run Lab 只读分析 UI 扩展**
+- 当前状态：**B0、F1、F2、F3、F4、F5、F6 核心已完成；Run Lab 已支持自然语言输入抽取、结构化分析和可选的 AI 自然语言摘要**
 - 运行形态：本地 FastAPI 工具服务 + 本地 Higress all-in-one + Redis + OPA + Langfuse OTel 观测；外部 ERP/合同/库存/预算系统使用 fake 适配器
 - 项目定位：学习型 Demo，不是生产系统
 
@@ -67,7 +67,7 @@
 - 增加 trace-level baggage 传播、环境字段、内容捕获开关、Langfuse 模型定价成本（含缓存命中/未命中与 `pricing_period`）、窗口/步数/Token/输出/重试预算。
 - 建立 28 条版本化 golden set；pytest 按同一文件执行，Promptfoo 通过 Python test generator 派生，Langfuse 不维护第二份评测集。
 - Promptfoo 0.128.0 + Node 26.15.1：模型/RAG 评测 7/7，红队 smoke 3/3（首次 grader 解析波动后重跑通过）。
-- 当前全套测试 126 个：124 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 5 个是 Run Lab UI 测试。
+- 当前全套测试 133 个：131 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 Run Lab UI 6 个、输入抽取/输出渲染 6 个。
 - F5 新增 Python 依赖 `opentelemetry-exporter-otlp-proto-http`；使用 `.venv` 时需重新执行 `python -m pip install -e ".[dev]"`。
 
 ## F6 已实现（核心）
@@ -91,6 +91,9 @@ python -m agentos serve-ui --host 127.0.0.1 --port 9100
 打开 `http://127.0.0.1:9100/`。
 
 - 默认示例取自 `evals/golden_set.v1.json`
+- 支持自然语言输入：由 Higress 抽取为 `ProcurementExceptionDraft`，填入结构化表单，缺失字段提示用户确认后再分析
+- 支持结构化输入 + `FakeModel` 的确定性离线模式
+- 分析完成后，可选由 Higress 将 `PurchaseSuggestion` 渲染为自然语言摘要
 - 展示 8 个步骤：接收输入、校验输入、读取工具、检索证据、构建模型请求、调用模型、校验建议、保存并结束
 - 可展开查看 `ProcurementException`、工具快照、证据、`ModelRequest`、`ModelResponse`、`PurchaseSuggestion`、AuditEvent
 - 支持 `FakeModel`、`Higress` 和跟随 `.env`

@@ -23,7 +23,7 @@
 
 ## 2. 最终验证
 
-- `python scripts/verify_f5.py`：当前全套 126 个测试，124 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 5 个是 Run Lab UI 测试；golden set 28/28。
+- `python scripts/verify_f5.py`：当前全套 133 个测试，131 个通过，2 个 live 测试在离线入口跳过，35 个 subtests 通过；其中 Run Lab UI 6 个、输入抽取/输出渲染 6 个；golden set 28/28。
 - `python -m pytest -q`：`110 passed, 2 skipped, 35 subtests passed`。
 - 真实 Higress smoke、F4 fallback 复核和 MCP live 测试均在对应阶段通过；F6 未改变业务代码。
 - Promptfoo 模型/RAG 评测 7/7；红队 3/3（一次 grader 解析波动后重跑）。
