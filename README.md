@@ -226,6 +226,7 @@ python scripts/live_higress_smoke.py
 
 - [学习计划](AgentOS-Demo-学习计划.md)
 - [业务链路说明](docs/business-flow.md)
+- [业务调用链路图](docs/call-chain-diagram.md)
 - [类与接口参考](docs/class-and-interface-reference.md)
 - [架构说明](docs/architecture.md)
 - [可靠性不变量](docs/invariants.md)

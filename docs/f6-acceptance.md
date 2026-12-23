@@ -10,6 +10,7 @@
 - [x] README 收口：运行方式、架构入口、示例命令、测试/评测结果、mock 清单、未实现清单
 - [x] 业务链路说明：从角色、动作、MOTOR-42 数据、代码入口和阅读顺序解释业务：[business-flow.md](business-flow.md)
 - [x] 类与接口参考：列出业务类、端口、服务、适配器、错误类、字段、方法、字段作用和端口实现映射：[class-and-interface-reference.md](class-and-interface-reference.md)
+- [x] 业务调用链路图：按文件/函数、参数、返回和副作用展示分析、变更、MCP、观测旁路：[call-chain-diagram.md](call-chain-diagram.md)
 - [x] ADR 汇编：[decisions.md](decisions.md)（ADR 0001–0005）
 - [x] 故障注入记录：[fault-injection.md](fault-injection.md)
 - [x] 运行手册：[runbook.md](runbook.md)（含 Higress、Redis、FastAPI、模型路由、MCP、Langfuse、Promptfoo 和故障排查）
