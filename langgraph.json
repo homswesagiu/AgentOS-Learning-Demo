@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "analysis": "./src/agentos/studio_graph.py:analysis_graph"
+  },
+  "env": ".env"
+}

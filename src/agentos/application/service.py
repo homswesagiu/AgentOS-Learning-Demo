@@ -73,6 +73,11 @@ class AnalysisService:
             checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
         )
 
+    @property
+    def graph(self) -> Any:
+        """返回编译后的分析图，供 Studio 或调试入口读取。"""
+        return self._graph
+
     def get_task(self, task_id: str) -> TaskRecord | None:
         """从任务存储读取任务记录。"""
         return self._task_store.get(task_id)
