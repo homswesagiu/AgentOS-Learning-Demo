@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-12-21
-- 关联：[ADR 0005](0005-f5-observability-evaluation.md)、[F5 验收记录](../f5-acceptance.md)、[Langfuse 接入与自审](../f5-langfuse.md)
+- 关联：[ADR 0005](0005-f5-observability-evaluation.md)、[F5 验收记录](../acceptance.md)、[Langfuse 接入与自审](../acceptance.md)
 
 ## 背景
 

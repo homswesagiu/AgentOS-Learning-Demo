@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-12-21
-- 相关：[F5 验收记录](../f5-acceptance.md)、[Langfuse 接入与自审](../f5-langfuse.md)、[架构说明](../architecture.md)
+- 相关：[F5 验收记录](../acceptance.md)、[Langfuse 接入与自审](../acceptance.md)、[架构说明](../architecture.md)
 
 ## 背景
 

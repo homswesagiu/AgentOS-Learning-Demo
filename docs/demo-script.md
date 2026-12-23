@@ -11,7 +11,7 @@
 - 边界：模型只做建议；工具只读；写入必须经过策略、服务端角色、审批、幂等和 Outbox。
 - Higress 承担模型路由/fallback 与 REST-to-MCP；provider key 只在 Higress。
 
-展示文件：[架构说明](architecture.md)、[可靠性不变量](invariants.md)。
+展示文件：[架构说明](architecture.md)、[可靠性不变量](verification.md)。
 
 ## 1:30–3:30 F1/F2：只读分析与证据
 
@@ -67,7 +67,7 @@ python scripts/verify_f4.py
 - main/fallback = `deepseek-flash` / `kimi-k3.1-pro`；ModelProfile 要求结构化输出、上下文窗口和 fallback 约束。
 - MCP 不暴露写回/审批工具，避免绕过 F3 治理。
 
-证据：[F4 验收记录](f4-acceptance.md)、[deploy/higress](../deploy/higress/README.md)、`tests/test_live_mcp.py`。
+证据：[F4 验收记录](acceptance.md)、[deploy/higress](../deploy/higress/README.md)、`tests/test_live_mcp.py`。
 
 ## 7:00–9:00 F5：可观测性与评测
 
@@ -85,14 +85,14 @@ python scripts/verify_f4.py
 - Langfuse 成本由模型定价推断：DeepSeek Flash 使用高峰/Offpeak tier 和缓存命中/未命中 usage；`pricing_period` 由应用按数据规则写入。
 - 已知限制：Promptfoo grader 随机性、`indirect-prompt-injection` 未纳入、DeepSeek 价期表当前覆盖 2026 年、Langfuse key 无 `models:CUD`。
 
-证据：[F5 验收记录](f5-acceptance.md)、[Langfuse 自审](f5-langfuse.md)、[evals README](../evals/README.md)。
+证据：[F5 验收记录](acceptance.md)、[Langfuse 自审](acceptance.md)、[evals README](../evals/README.md)。
 
 ## 9:00–10:00 复盘与边界
 
 - 设计来自书本原则：契约先行、状态图/人工中断、默认拒绝、幂等 Outbox、证据引用、可观测性与评测分离。
 - 做了哪些简化：fake ERP/数据、本地 Chroma 哈希向量、本地角色入口、单场景、无多租户/HA、MCP 只读、无自动补偿。
 - 留作后续：真实 SSO（D-003）、常驻 Outbox worker（D-004）、审批后策略重评（D-005）、MCP 写工具（D-006）、间接 Prompt Injection（D-007）、LlamaIndex（D-002）。
-- 交付入口：[README](../README.md)、[运行手册](runbook.md)、[能力卡](capability-cards.md)、[项目复盘](retrospective.md)。
+- 交付入口：[README](../README.md)、[运行手册](runbook.md)、[能力卡](architecture.md)、[项目复盘](history.md)。
 
 ## 现场排障
 

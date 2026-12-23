@@ -10,6 +10,8 @@
 - **状态**：B0、F1、F2、F3、F4、F5、F6 核心已完成；Run Lab 只读分析 UI 与自然语言输入/输出转换已完成
 - **版本**：v1.6（2026-12-23）
 
+> **文档合并说明（2026-12-23）**：docs 目录已收敛为 `architecture.md`、`acceptance.md`、`verification.md`、`history.md` 等少数文件。本文是过程记录，正文里出现的旧文件名（如 `f1-acceptance.md`、`deferred.md`、`test-strategy.md`）指合并前的交付文档；当前入口以 README 的文档索引为准。
+
 > **v0.2 调整**：实施顺序不再按书中章节推进，而是按依赖关系、风险、可验证性和返工成本排序。章节只作为知识索引，不作为进度条。
 >
 > **v0.3 调整**：按功能去重原则，以 Higress 替代 LiteLLM 的模型路由/降级职责，以及 FastMCP 的 MCP 协议暴露职责；工具改为 REST/OpenAPI + Higress REST-to-MCP。Langfuse、Promptfoo 纳入对应阶段，Nginx、Semantica 不进入主线。
@@ -431,7 +433,7 @@ agentos-demo/
 - [x] 能力卡列出输入输出、版本、权限、负责人和状态。
 - [x] README 明确写出已实现、已简化、模拟和未实现的内容。
 
-> 最终验收按 Demo 范围判定；真实 SSO、MCP 写工具、常驻 Outbox worker、自动补偿、全局 wall-clock deadline 等仍按 `deferred.md` 和 [F6 验收记录](docs/f6-acceptance.md) 中的已知限制处理。
+> 最终验收按 Demo 范围判定；真实 SSO、MCP 写工具、常驻 Outbox worker、自动补偿、全局 wall-clock deadline 等仍按 `deferred.md` 和 [F6 验收记录](docs/acceptance.md) 中的已知限制处理。
 
 ### 7.2 建议发布门槛
 

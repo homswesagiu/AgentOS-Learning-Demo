@@ -45,7 +45,7 @@
 - Outbox：持久化写回意图、claim/lease、确定性幂等键、指数退避重试、目标版本冲突检测和人工处理队列。
 - Fake ERP：SQLite 本地状态、目标版本检查、幂等写结果、可注入超时/部分成功/重试失败。
 - 失败安全：无权限、策略拒绝、审批拒绝或异常 Outbox 不会产生 ERP 副作用；无法确认的超时/部分成功进入 `manual_review`。
-- F3 阶段离线测试通过；真实写回治理验证见 [F3 验收记录](docs/f3-acceptance.md)。
+- F3 阶段离线测试通过；真实写回治理验证见 [F3 验收记录](docs/acceptance.md)。
 
 ## F4 已实现
 
@@ -63,7 +63,7 @@
 ## F5 已实现
 
 - Langfuse AI Skill 已安装到 `.dsh/skills/langfuse`；应用通过 OTel → Langfuse OTLP v4 导出 trace，Langfuse 不保存业务 Audit。
-- 真实 trace 自审完成：11 个 observations、模型 generation、工具/检索/网关层级、Token、成本、时延和 `reasoning_content` 均可查询；链接见 [F5 验收记录](docs/f5-acceptance.md)。
+- 真实 trace 自审完成：11 个 observations、模型 generation、工具/检索/网关层级、Token、成本、时延和 `reasoning_content` 均可查询；链接见 [F5 验收记录](docs/acceptance.md)。
 - 增加 trace-level baggage 传播、环境字段、内容捕获开关、Langfuse 模型定价成本（含缓存命中/未命中与 `pricing_period`）、窗口/步数/Token/输出/重试预算。
 - 建立 28 条版本化 golden set；pytest 按同一文件执行，Promptfoo 通过 Python test generator 派生，Langfuse 不维护第二份评测集。
 - Promptfoo 0.128.0 + Node 26.15.1：模型/RAG 评测 7/7，红队 smoke 3/3（首次 grader 解析波动后重跑通过）。
@@ -72,10 +72,10 @@
 
 ## F6 已实现（核心）
 
-- [能力卡](docs/capability-cards.md)：主 Agent、inventory/contract/budget、证据检索、OPA、变更工作流、MCP Gateway 和 Model Gateway 的输入输出、版本、权限、负责人、状态和依赖。
+- [能力卡](docs/architecture.md)：主 Agent、inventory/contract/budget、证据检索、OPA、变更工作流、MCP Gateway 和 Model Gateway 的输入输出、版本、权限、负责人、状态和依赖。
 - [运行手册](docs/runbook.md)：Higress/Redis/FastAPI/OPA/Promptfoo/Langfuse 的启动、路由/MCP 配置和故障排查。
-- [故障注入记录](docs/fault-injection.md) 与现有 [失败与修复记录](docs/failures.md)。
-- [10 分钟演示脚本](docs/demo-script.md) 和 [项目复盘](docs/retrospective.md)。
+- [故障注入记录](docs/verification.md) 与现有 [失败与修复记录](docs/verification.md)。
+- [10 分钟演示脚本](docs/demo-script.md) 和 [项目复盘](docs/history.md)。
 - README、ADR 索引、延期项已复查；F6 核心不改变业务代码。
 - 选做“设备维修工单”第二场景未实施；复用依据是端口/适配器、能力卡和运行手册。
 
@@ -173,7 +173,7 @@ $env:CI = "1"
 cd ..
 ```
 
-Langfuse 配置、真实 trace 自审和限制见 [F5 Langfuse 接入与自审](docs/f5-langfuse.md)。
+Langfuse 配置、真实 trace 自审和限制见 [F5 Langfuse 接入与自审](docs/acceptance.md)。
 
 ### 真实 Higress smoke
 
@@ -223,7 +223,7 @@ python scripts/live_higress_smoke.py
 - DeepSeek Flash 成本由 Langfuse 组织级模型定义推断，已配置高峰/Offpeak tier 和缓存 usage；`data/fake/pricing_periods.json` 当前覆盖 2026 年节假日，跨年需要更新。Langfuse API key 仍缺少 `models:CUD`，模型定义通过 UI 维护。
 - F5 默认 `OTEL_CAPTURE_CONTENT=true` 只适合 fake 数据；真实部署应关闭内容捕获或实现脱敏。
 - 当前没有全局 wall-clock task deadline；超时预算在模型、MCP、OPA、审批和 Outbox 边界执行。
-- F6 的选做设备维修工单场景未实施；真实 SSO、MCP 写工具、常驻 Outbox worker、自动补偿和 LlamaIndex 仍明确保留在 [deferred.md](docs/deferred.md)。
+- F6 的选做设备维修工单场景未实施；真实 SSO、MCP 写工具、常驻 Outbox worker、自动补偿和 LlamaIndex 仍明确保留在 [history.md](docs/history.md)。
 - Run Lab UI 是本地只读演示页面；角色选择仅用于本地模拟，完整运行事件只保存于当前内存，刷新后只保留 TaskRecord + AuditEvent 基础时间线。
 
 ## 关键约定
@@ -250,32 +250,18 @@ python scripts/live_higress_smoke.py
 ## 文档
 
 - [学习计划](AgentOS-Demo-学习计划.md)
-- [业务链路说明](docs/business-flow.md)
-- [业务调用链路图](docs/call-chain-diagram.md)
-- [技术栈与自然语言处理流程](docs/tech-stack-and-natural-language-flow.md)
+- [架构说明](docs/architecture.md)（业务视角、技术栈、自然语言流程、能力清单）
 - [Run Lab UI](docs/ui-run-lab.md)
-- [类与接口参考](docs/class-and-interface-reference.md)
-- [架构说明](docs/architecture.md)
-- [可靠性不变量](docs/invariants.md)
-- [测试策略](docs/test-strategy.md)
-- [F1 验收场景](docs/f1-acceptance.md)
-- [F2 验收记录](docs/f2-acceptance.md)
-- [F3 验收记录](docs/f3-acceptance.md)
-- [F4 验收记录](docs/f4-acceptance.md)
-- [F4 Higress 配置](deploy/higress/README.md)
-- [F5 验收记录](docs/f5-acceptance.md)
-- [F5 Langfuse 接入与自审](docs/f5-langfuse.md)
-- [F5 Promptfoo 评测入口](evals/README.md)
-- [F6 验收记录](docs/f6-acceptance.md)
-- [能力卡](docs/capability-cards.md)
 - [运行手册](docs/runbook.md)
-- [故障注入记录](docs/fault-injection.md)
+- [验收记录](docs/acceptance.md)（F1–F6，含 F5 Langfuse 自审）
+- [测试与可靠性验证](docs/verification.md)（测试策略、不变量、追踪、故障注入、失败修复）
+- [项目历史与延期](docs/history.md)（复盘、延期项）
 - [10 分钟演示脚本](docs/demo-script.md)
-- [项目复盘](docs/retrospective.md)
+- [类与接口参考](docs/reference/class-and-interface-reference.md)
+- [业务调用链路图](docs/reference/call-chain-diagram.md)
 - [决策索引](docs/decisions.md)
-- [延期项](docs/deferred.md)
-- [不变量测试追踪](docs/traceability.md)
-- [失败与修复记录](docs/failures.md)
+- [F4 Higress 配置](deploy/higress/README.md)
+- [F5 Promptfoo 评测入口](evals/README.md)
 - [ADR 0001：Higress 网关](docs/adr/0001-higress-gateway.md)
 - [ADR 0002：模型接入](docs/adr/0002-model-access.md)
 - [ADR 0003：F3 写入治理](docs/adr/0003-f3-write-governance.md)

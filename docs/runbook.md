@@ -108,7 +108,7 @@ Langfuse 配置和真实 trace 自审：
 
 - `.env` 中设置 `LANGFUSE_HOST`/`LANGFUSE_BASE_URL`、`LANGFUSE_PUBLIC_KEY`（当前约定为 project id）、`LANGFUSE_SECRET_KEY`。
 - 应用会自动派生 `.../api/public/otel/v1/traces` 和 v4 headers。
-- 详见 [f5-langfuse.md](f5-langfuse.md)。模型价格在 Langfuse 的组织级/项目级 Models 中维护；DeepSeek Flash 需要 `input`、`input_cached_tokens`、`output` 和 `pricing_period` 条件 tier。
+- 详见 [acceptance.md](acceptance.md)。模型价格在 Langfuse 的组织级/项目级 Models 中维护；DeepSeek Flash 需要 `input`、`input_cached_tokens`、`output` 和 `pricing_period` 条件 tier。
 
 ## 5. 故障排查
 
@@ -137,4 +137,4 @@ Langfuse 配置和真实 trace 自审：
 - 当前 FastAPI/MCP 只读入口为本地无登录 Demo；生产化前必须接入认证和授权。
 - `OTEL_CAPTURE_CONTENT=true` 只用于 fake 数据；真实数据应设为 `false` 或脱敏。
 - 不连接真实 ERP；写回只到 fake ERP，Outbox 异常进入 `manual_review`。
-- 详细已知限制见 [学习计划](../AgentOS-Demo-学习计划.md)、[F5 验收记录](f5-acceptance.md) 和 [延期项](deferred.md)。
+- 详细已知限制见 [学习计划](../AgentOS-Demo-学习计划.md)、[F5 验收记录](acceptance.md) 和 [延期项](history.md)。

@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-12-21
-- 相关：[F4 验收记录](../f4-acceptance.md)、[F4 配置](../../deploy/higress/README.md)、[架构说明](../architecture.md)
+- 相关：[F4 验收记录](../acceptance.md)、[F4 配置](../../deploy/higress/README.md)、[架构说明](../architecture.md)
 
 ## 背景
 

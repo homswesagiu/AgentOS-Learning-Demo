@@ -2,7 +2,7 @@
 
 - 状态：Accepted
 - 日期：2026-12-20
-- 相关：[F3 验收记录](../f3-acceptance.md)、[架构说明](../architecture.md)、[学习计划](../../AgentOS-Demo-学习计划.md)
+- 相关：[F3 验收记录](../acceptance.md)、[架构说明](../architecture.md)、[学习计划](../../AgentOS-Demo-学习计划.md)
 
 ## 背景
 
